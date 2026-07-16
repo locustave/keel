@@ -132,6 +132,16 @@ func Close(in CloseInput) (*CloseResult, error) {
 				filesChanged = make([]string, 0, len(diff.Created)+len(diff.Modified))
 				filesChanged = append(filesChanged, diff.Created...)
 				filesChanged = append(filesChanged, diff.Modified...)
+
+				// Stash only modified files from git (pre-phase versions for rollback).
+				if len(filesModified) > 0 && gitBefore != "" {
+					n, err := snapshot.StashFromGit(repo, in.Phase, gitBefore, filesModified)
+					if err != nil {
+						fmt.Fprintf(os.Stderr, "Warning: could not stash modified files: %v\n", err)
+					} else if n > 0 {
+						fmt.Fprintf(os.Stdout, "Stash: .agent/snapshots/stash_%d/ (%d modified files)\n", in.Phase, n)
+					}
+				}
 			}
 		}
 		// Fallback to git diff if no manifest available.
@@ -405,6 +415,57 @@ func appendRunLog(repo string, gate GateRecord) {
 	}
 	defer f.Close()
 	f.Write(append(data, '\n'))
+
+	// Regenerate run_log.md from all JSONL entries.
+	renderRunLogMarkdown(repo)
+}
+
+// renderRunLogMarkdown reads all entries from run_log.jsonl and writes
+// a human-readable run_log.md with a summary table.
+func renderRunLogMarkdown(repo string) {
+	jsonlPath := filepath.Join(repo, ".agent", "run_log.jsonl")
+	data, err := os.ReadFile(jsonlPath)
+	if err != nil {
+		return
+	}
+
+	lines := strings.Split(strings.TrimSpace(string(data)), "\n")
+	var entries []runLogEntry
+	for _, line := range lines {
+		line = strings.TrimSpace(line)
+		if line == "" {
+			continue
+		}
+		var e runLogEntry
+		if err := json.Unmarshal([]byte(line), &e); err != nil {
+			continue
+		}
+		entries = append(entries, e)
+	}
+
+	if len(entries) == 0 {
+		return
+	}
+
+	var b strings.Builder
+	b.WriteString("# Run Log\n\n")
+	b.WriteString("Auto-generated from `.agent/run_log.jsonl`.\n\n")
+	b.WriteString("| Phase | Status | Timestamp (UTC) | Gate |\n")
+	b.WriteString("|-------|--------|-----------------|------|\n")
+	for _, e := range entries {
+		status := e.Status
+		if status == "passed" {
+			status = "PASS"
+		} else if status == "failed" {
+			status = "FAIL"
+		}
+		b.WriteString(fmt.Sprintf("| %d | %s | %s | `%s` |\n",
+			e.Phase, status, e.TimestampUTC, e.GatePath))
+	}
+	b.WriteString(fmt.Sprintf("\n**Total entries:** %d\n", len(entries)))
+
+	mdPath := filepath.Join(repo, ".agent", "run_log.md")
+	os.WriteFile(mdPath, []byte(b.String()), 0o644)
 }
 
 // ---------------------------------------------------------------------------

@@ -16,6 +16,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -158,7 +159,7 @@ func Read(repoPath string, phase int, label string) (*Manifest, error) {
 }
 
 // ---------------------------------------------------------------------------
-// File stash — full copy of every file at phase start
+// File stash — selective copy of modified files at phase close
 // ---------------------------------------------------------------------------
 
 // StashDir returns the path to the stash directory for a phase.
@@ -166,32 +167,63 @@ func StashDir(repoPath string, phase int) string {
 	return filepath.Join(repoPath, ".agent", "snapshots", fmt.Sprintf("stash_%d", phase))
 }
 
-// Stash copies every file in the manifest to a stash directory.
-// Called at phase start so rollback can restore modified files without git.
-func Stash(repoPath string, manifest *Manifest) error {
+// SavePreSHA writes the current git HEAD SHA to a well-known path so that
+// phase close can later extract pre-phase file versions from git.
+func SavePreSHA(repoPath string, phase int) error {
 	repo, err := filepath.Abs(repoPath)
 	if err != nil {
 		return err
 	}
-	stashDir := StashDir(repo, manifest.Phase)
-
-	for rel := range manifest.Files {
-		src := filepath.Join(repo, rel)
-		dst := filepath.Join(stashDir, rel)
-
-		if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
-			return fmt.Errorf("stash mkdir %s: %w", rel, err)
-		}
-
-		if err := copyFile(src, dst); err != nil {
-			// Skip files that vanished between manifest capture and stash.
-			if os.IsNotExist(err) {
-				continue
-			}
-			return fmt.Errorf("stash copy %s: %w", rel, err)
-		}
+	sha := currentGitSHA(repo)
+	if sha == "" {
+		return fmt.Errorf("no git SHA available")
 	}
-	return nil
+	dir := filepath.Join(repo, ".agent", "snapshots")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	path := filepath.Join(dir, fmt.Sprintf("phase_%d.pre.sha", phase))
+	return os.WriteFile(path, []byte(sha+"\n"), 0o644)
+}
+
+// StashFromGit extracts pre-phase versions of modified files from git history
+// into the stash directory. Called at phase close after diffing manifests.
+// Only the files that were modified (not created) need stashing, since created
+// files are simply deleted on rollback.
+func StashFromGit(repoPath string, phase int, preSHA string, modifiedFiles []string) (int, error) {
+	if preSHA == "" || len(modifiedFiles) == 0 {
+		return 0, nil
+	}
+	repo, err := filepath.Abs(repoPath)
+	if err != nil {
+		return 0, err
+	}
+	stashDir := StashDir(repo, phase)
+	stashed := 0
+
+	for _, rel := range modifiedFiles {
+		content, err := gitShowFile(repo, preSHA, rel)
+		if err != nil {
+			continue // file may not have existed in pre-SHA
+		}
+
+		dst := filepath.Join(stashDir, rel)
+		if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
+			return stashed, fmt.Errorf("stash mkdir %s: %w", rel, err)
+		}
+		if err := os.WriteFile(dst, content, 0o644); err != nil {
+			return stashed, fmt.Errorf("stash write %s: %w", rel, err)
+		}
+		stashed++
+	}
+	return stashed, nil
+}
+
+// gitShowFile returns the contents of a file at a specific git commit.
+func gitShowFile(repo, sha, relPath string) ([]byte, error) {
+	cmd := exec.Command("git", "show", sha+":"+relPath)
+	cmd.Dir = repo
+	return cmd.Output()
 }
 
 // RestoreFile copies a single file from the stash back to the working tree.
@@ -233,6 +265,16 @@ func copyFile(src, dst string) error {
 
 	_, err = io.Copy(out, in)
 	return err
+}
+
+func currentGitSHA(repo string) string {
+	cmd := exec.Command("git", "rev-parse", "HEAD")
+	cmd.Dir = repo
+	out, err := cmd.Output()
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(string(out))
 }
 
 func hashFile(path string) (string, error) {

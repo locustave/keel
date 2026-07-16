@@ -241,6 +241,10 @@ Update BUILD_MANIFEST.yaml or the phase build file, then run `keel plan-phases -
 
 ## Phase Completion Checklist
 
+**CRITICAL: A phase is NOT complete until `keel phase close` has been run.**
+The gate file, rollback DAG, build ledger, and audit log are only written by this command.
+Skipping it means the phase has no record, no rollback capability, and `keel current-phase` will not recognize it as done.
+
 Before closing the phase, confirm every item below. If any exit criterion fails, run:
 
 ```bash
@@ -274,6 +278,8 @@ Checklist before running `keel phase close`:
       the expected output.
 - [ ] All tests pass for the requested phase.
 - [ ] No files were modified outside the allowed paths.
+
+**You MUST run `keel phase close` before writing the Final Report. Do not print the Final Report until the close command has succeeded.**
 
 ---
 

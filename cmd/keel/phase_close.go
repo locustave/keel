@@ -4,10 +4,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strconv"
 
 	"github.com/spf13/cobra"
 
+	"keel/internal/currentphase"
 	"keel/internal/gate"
 	"keel/internal/session"
 )
@@ -76,6 +78,7 @@ Examples:
 			session.CommandUser{UserID: "agent", Name: "agent"},
 			session.UnknownImplementer,
 		)
+		phaseID := fmt.Sprintf("phase_%d", phase)
 		if sess != nil {
 			sess.WriteEvent(
 				session.EvtPhaseCompleted,
@@ -84,8 +87,11 @@ Examples:
 					"phase":     phase,
 					"gate_path": result.GatePath,
 				},
-				session.WithPhase(fmt.Sprintf("phase_%d", phase)),
+				session.WithPhase(phaseID),
 			)
+
+			// Write gate and filtered events into session phase directory.
+			writePhaseCloseArtifacts(sess, phase, repo, result)
 		}
 
 		fmt.Fprintf(os.Stdout, "Phase %d closed.\n", phase)
@@ -95,6 +101,16 @@ Examples:
 		}
 		fmt.Fprintf(os.Stdout, "  Ledger:   %s\n", result.LedgerPath)
 		fmt.Fprintf(os.Stdout, "  Audit:    %s\n", result.AuditLogPath)
+
+		// Auto-close session when all phases are complete.
+		if currentphase.AllPhasesComplete(repo) {
+			if sess != nil {
+				if err := m.EndSession(sess.ID); err == nil {
+					fmt.Fprintln(os.Stdout, "  Session:  closed (all phases complete)")
+				}
+			}
+		}
+
 		return nil
 	},
 }
@@ -108,4 +124,55 @@ func init() {
 	phaseCloseCmd.Flags().String("git-sha-after", "", "Git SHA after phase completed (auto-detected if omitted)")
 	phaseCloseCmd.Flags().String("criteria-json", "", `Exit criteria as JSON array: [{"criterion":"...","passed":true}]`)
 	phaseCmd.AddCommand(phaseCloseCmd)
+}
+
+// writePhaseCloseArtifacts writes gate.json and filtered events into the
+// session's per-phase directory, and copies the gate as a session artifact.
+func writePhaseCloseArtifacts(sess *session.Session, phase int, repo string, result *gate.CloseResult) {
+	if sess == nil {
+		return
+	}
+
+	phaseID := fmt.Sprintf("phase_%d", phase)
+	phaseDir := sess.PhaseDir(phaseID)
+
+	// 1. Copy gate record into the phase directory.
+	if result.GatePath != "" {
+		gateData, err := os.ReadFile(filepath.Join(repo, result.GatePath))
+		if err == nil {
+			os.WriteFile(filepath.Join(phaseDir, "gate.json"), gateData, 0o644)
+		}
+	}
+
+	// 2. Filter session events for this phase and write to phase events.jsonl.
+	events, err := session.ReadEvents(sess.EventsPath())
+	if err == nil && len(events) > 0 {
+		var filtered []session.EventRecord
+		for _, e := range events {
+			if e.PhaseID == phaseID {
+				filtered = append(filtered, e)
+			}
+		}
+		if len(filtered) > 0 {
+			f, err := os.Create(filepath.Join(phaseDir, "events.jsonl"))
+			if err == nil {
+				defer f.Close()
+				for _, e := range filtered {
+					data, err := json.Marshal(e)
+					if err == nil {
+						f.Write(append(data, '\n'))
+					}
+				}
+			}
+		}
+	}
+
+	// 3. Copy gate as a session artifact.
+	if result.GatePath != "" {
+		gateData, err := os.ReadFile(filepath.Join(repo, result.GatePath))
+		if err == nil {
+			artifactName := fmt.Sprintf("phase_%d_gate.json", phase)
+			os.WriteFile(sess.ArtifactPath(artifactName), gateData, 0o644)
+		}
+	}
 }

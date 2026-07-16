@@ -1,0 +1,137 @@
+title: BUILD_MANIFEST.yaml
+feature: opa-policy-enforcement
+feature_name: OPA/Rego Policy Enforcement
+status: draft
+phases:
+  - phase: 1
+    name: Policy Engine Core
+    goal: Implement the embedded OPA evaluation engine, PolicyInput schema, action normalizer, and policy config loading.
+    inputs:
+      - docs/features/opa-policy-enforcement/PRD.md
+      - docs/features/opa-policy-enforcement/TDD.md
+    tasks:
+      - Create internal/policy/normalize.go with PolicyInput struct and Normalize function for Bash, Write, Edit, Read tools
+      - Create internal/policy/engine.go with Engine struct, NewEngine constructor, and Evaluate method using embedded OPA
+      - Create internal/policy/config.go with PolicyConfig struct and loader from .keel/config.yaml
+      - Create internal/policy/bundles.go with collectPolicyPaths and extractBuiltinBundle
+      - Write unit tests for normalizer (normalize_test.go)
+      - Write unit tests for engine evaluation (engine_test.go)
+      - Write unit tests for config loading (config_test.go)
+    exit_criteria:
+      - go test ./internal/policy/... passes
+      - Engine can load a Rego file and evaluate a PolicyInput returning a Verdict
+      - Normalizer correctly classifies Bash, Write, Edit, Read tool inputs
+    out_of_scope:
+      - CLI commands
+      - Hook integration
+      - Approval handler
+      - Audit integration
+
+  - phase: 2
+    name: Built-in Policy Bundles
+    goal: Implement the four built-in Rego policy bundles (none, lite, active, lockdown) and embed them in the binary.
+    inputs:
+      - docs/features/opa-policy-enforcement/PRD.md
+      - docs/features/opa-policy-enforcement/TDD.md
+    tasks:
+      - Create internal/policy/builtin/none.rego (passthrough)
+      - Create internal/policy/builtin/lite.rego (deny dangerous commands)
+      - Create internal/policy/builtin/active.rego (deny dangerous + require_approval for git/deploy/secrets + path enforcement)
+      - Create internal/policy/builtin/lockdown.rego (require_approval for everything except reads and tests)
+      - Embed .rego files in the binary using go:embed
+      - Write Rego unit tests (*_test.rego) for each bundle
+      - Write Go integration tests that evaluate known inputs against each bundle
+    exit_criteria:
+      - go test ./internal/policy/... passes
+      - Each bundle produces correct verdicts for a comprehensive set of test inputs
+      - Rego tests pass via OPA test runner
+    out_of_scope:
+      - CLI commands
+      - Custom bundle loading from disk
+      - Hook integration
+
+  - phase: 3
+    name: Verdict Enforcement and Approval Handler
+    goal: Implement the verdict enforcer (deny with retry budget, require_approval with interactive prompt and timeout) and audit logging for policy decisions.
+    inputs:
+      - docs/features/opa-policy-enforcement/PRD.md
+      - docs/features/opa-policy-enforcement/TDD.md
+    tasks:
+      - Add Enforce method to Engine (deny handling, retry tracking, session halt)
+      - Create internal/policy/approval.go with promptHuman, configurable timeout, auto-deny on expiry
+      - Integrate audit logging (append policy.evaluated events to .agent/audit.jsonl)
+      - Write unit tests for enforcement (retry budget, halt behavior)
+      - Write unit tests for approval handler (timeout, accept, reject)
+    exit_criteria:
+      - go test ./internal/policy/... passes
+      - Denied actions increment retry counter and halt after max_denied_retries
+      - Approval timeout auto-denies after configured duration
+      - Every evaluation appends an audit record
+    out_of_scope:
+      - CLI commands
+      - Hook integration
+      - Phase 2/3 action types (git, deploy, MCP)
+
+  - phase: 4
+    name: CLI Commands
+    goal: Implement keel policy eval, test, explain, bundle list, and bundle set CLI commands.
+    inputs:
+      - docs/features/opa-policy-enforcement/PRD.md
+      - docs/features/opa-policy-enforcement/TDD.md
+    tasks:
+      - Add cmd/keel/policy.go with cobra subcommands
+      - Implement "keel policy eval --tool --input [--session] [--phase]" (exit 0 allow, exit 1 deny)
+      - Implement "keel policy test [--policies]" using OPA test runner
+      - Implement "keel policy explain --tool --input" (human-readable verdict explanation)
+      - Implement "keel policy bundle list" (show active bundle, loaded policies, settings)
+      - Implement "keel policy bundle set <tier>" (update .keel/config.yaml)
+      - Write integration tests for each CLI command
+    exit_criteria:
+      - go test ./cmd/keel/... passes
+      - "keel policy eval" returns correct exit codes for allow/deny inputs
+      - "keel policy explain" prints action, verdict, reason, policy file, and bundle
+      - "keel policy bundle set lockdown" updates config file correctly
+    out_of_scope:
+      - Hook generation (keel init integration)
+      - Phase 2/3 action types
+
+  - phase: 5
+    name: Hook Integration and keel init
+    goal: Generate the pre-tool hook script via keel init and register it in agent settings so policy enforcement is active during sessions.
+    inputs:
+      - docs/features/opa-policy-enforcement/PRD.md
+      - docs/features/opa-policy-enforcement/TDD.md
+    tasks:
+      - Update keel init to generate .agent/hooks/policy-check.sh
+      - Update keel init to register hook in .claude/settings.json and .codex equivalent
+      - Generate default .keel/config.yaml with policy section during keel init
+      - Create .keel/policies/ directory during keel init
+      - Write integration test confirming keel init produces working hook
+      - Write end-to-end test: hook invokes keel policy eval and blocks a denied action
+    exit_criteria:
+      - "keel init" in a fresh directory produces a working policy hook
+      - Hook script correctly passes tool name and input to keel policy eval
+      - A denied action returns exit 1 from the hook
+    out_of_scope:
+      - Phase 2/3 action types (git, deploy, MCP)
+
+  - phase: 6
+    name: Extended Action Types
+    goal: Add normalizer support for git, PR, deploy, MCP, and secret action types (phases 2 and 3 of the rollout plan).
+    inputs:
+      - docs/features/opa-policy-enforcement/PRD.md
+      - docs/features/opa-policy-enforcement/TDD.md
+    tasks:
+      - Extend normalizer to classify git.commit, git.push from Bash commands
+      - Extend normalizer to classify pr.create, pr.merge from gh/git commands
+      - Extend normalizer to classify deploy.trigger from known deploy commands
+      - Extend normalizer to classify mcp.tool_call from MCP tool invocations
+      - Extend normalizer to classify secret.access from file reads of secret paths
+      - Update Rego tests to cover new action types
+      - Write unit tests for each new classification
+    exit_criteria:
+      - go test ./internal/policy/... passes
+      - All 11 action types from PRD are correctly classified
+      - Active bundle correctly applies require_approval to git.push, pr.merge, deploy.trigger, secret.access
+    out_of_scope:
+      - New Rego bundles beyond the four built-in tiers

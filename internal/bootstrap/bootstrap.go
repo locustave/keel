@@ -51,8 +51,10 @@ func Run(repoPath string, opts Options) error {
 		"docs/build-ledger",
 		"docs/decisions",
 		".agent/phase_gates",
-		".agent/logs",
+		".agent/runbooks",
 		".agent/snapshots",
+		".agent/hooks",
+		".keel/policies",
 	}
 	for _, rel := range dirs {
 		target := filepath.Join(repo, rel)
@@ -182,6 +184,20 @@ func Run(repoPath string, opts Options) error {
 		} else {
 			configActions = append(configActions, ".codex/setup.sh updated for Codex integration")
 		}
+	}
+
+	// --- Policy enforcement: hook + config ---
+	policyHookPath := filepath.Join(repo, ".agent", "hooks", "policy-check.sh")
+	if writeIfMissing(policyHookPath, policyCheckHook) {
+		os.Chmod(policyHookPath, 0o755)
+		filesCreated = append(filesCreated, ".agent/hooks/policy-check.sh  (policy enforcement hook)")
+		configActions = append(configActions, "Policy enforcement hook installed")
+	}
+
+	keelConfigPath := filepath.Join(repo, ".keel", "config.yaml")
+	if writeIfMissing(keelConfigPath, defaultKeelConfig) {
+		filesCreated = append(filesCreated, ".keel/config.yaml  (default policy config)")
+		configActions = append(configActions, "Policy config: bundle=none (no enforcement by default)")
 	}
 
 	// --- Print summary ---
@@ -428,6 +444,69 @@ phases:
       - bash scripts/verify_phase0.sh exits 0.
     out_of_scope:
       - Product backend, web, runtime, database, compose, worker, MCP, UI, dependency install, product build, and product test files.
+`
+
+const policyCheckHook = `#!/bin/sh
+# keel hook: policy-check (PreToolUse)
+# Evaluates every tool action against the active Rego policy bundle.
+# Exit 0 = allow, exit non-zero = deny/block.
+#
+# This hook reads the Claude Code / Codex pre-tool JSON payload from stdin,
+# extracts the tool name and input, and passes them to keel policy eval.
+
+PAYLOAD=$(cat)
+TMPFILE=$(mktemp)
+printf '%s' "$PAYLOAD" > "$TMPFILE"
+
+RESULT=$(python3 - "$TMPFILE" <<'PYEOF'
+import sys, json, os
+with open(sys.argv[1]) as f:
+    d = json.load(f)
+os.unlink(sys.argv[1])
+tool_name = d.get("tool_name", "unknown")
+tool_input = json.dumps(d.get("tool_input", {}))
+session_id = d.get("session_id", "")
+# Output: tool_name|tool_input_json|session_id
+print(f"{tool_name}")
+# Write tool_input to a temp file to avoid shell quoting issues
+tmpinput = sys.argv[1] + ".input"
+with open(tmpinput, "w") as f:
+    f.write(tool_input)
+print(tmpinput)
+print(session_id)
+PYEOF
+) || exit 0
+
+TOOL_NAME=$(echo "$RESULT" | sed -n '1p')
+INPUT_FILE=$(echo "$RESULT" | sed -n '2p')
+SESSION_ID=$(echo "$RESULT" | sed -n '3p')
+
+if [ -z "$TOOL_NAME" ] || [ "$TOOL_NAME" = "unknown" ]; then
+  rm -f "$INPUT_FILE" 2>/dev/null
+  exit 0
+fi
+
+TOOL_INPUT=""
+if [ -f "$INPUT_FILE" ]; then
+  TOOL_INPUT=$(cat "$INPUT_FILE")
+  rm -f "$INPUT_FILE"
+fi
+
+# Evaluate policy — exit code determines allow/deny
+exec keel policy eval \
+  --tool "$TOOL_NAME" \
+  --input "$TOOL_INPUT" \
+  --session "$SESSION_ID"
+`
+
+const defaultKeelConfig = `# keel policy configuration
+# See: keel policy bundle list
+policy:
+  bundle: none
+  approval_timeout: 5m
+  max_denied_retries: 3
+  # custom_bundles:
+  #   - /path/to/company-policies/
 `
 
 const phase0PromptContent = `# Phase 0 Prompt - Generate Controlled Execution Harness Only

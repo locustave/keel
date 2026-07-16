@@ -52,7 +52,7 @@ func TestDirectories(t *testing.T) {
 		"docs/build-ledger",
 		"docs/decisions",
 		".agent/phase_gates",
-		".agent/logs",
+		".agent/runbooks",
 		".agent/snapshots",
 	}
 	for _, rel := range expectedDirs {

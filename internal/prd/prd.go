@@ -35,7 +35,7 @@ func FindPRDs(repoPath string) []string {
 				return filepath.SkipDir
 			}
 			rel, _ := filepath.Rel(root, path)
-			if rel != "." && strings.Count(rel, string(filepath.Separator)) >= 3 {
+			if rel != "." && strings.Count(rel, string(filepath.Separator)) >= 6 {
 				return filepath.SkipDir
 			}
 			return nil

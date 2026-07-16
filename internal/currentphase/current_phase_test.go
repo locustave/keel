@@ -112,6 +112,34 @@ func TestMissingManifest_ReturnsError(t *testing.T) {
 	}
 }
 
+func TestAllPhasesComplete_True(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, root, "BUILD_MANIFEST.yaml", buildManifest(0, 1))
+	writeFile(t, root, ".agent/phase_gates/phase_0.gate.json", passedGate(0))
+	writeFile(t, root, ".agent/phase_gates/phase_1.gate.json", passedGate(1))
+
+	if !currentphase.AllPhasesComplete(root) {
+		t.Error("expected AllPhasesComplete=true when all gates passed")
+	}
+}
+
+func TestAllPhasesComplete_False_MissingGate(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, root, "BUILD_MANIFEST.yaml", buildManifest(0, 1))
+	writeFile(t, root, ".agent/phase_gates/phase_0.gate.json", passedGate(0))
+
+	if currentphase.AllPhasesComplete(root) {
+		t.Error("expected AllPhasesComplete=false when phase 1 has no gate")
+	}
+}
+
+func TestAllPhasesComplete_False_NoManifest(t *testing.T) {
+	root := t.TempDir()
+	if currentphase.AllPhasesComplete(root) {
+		t.Error("expected AllPhasesComplete=false with no manifest")
+	}
+}
+
 func TestOutputContainsSTATUSField(t *testing.T) {
 	root := t.TempDir()
 	writeFile(t, root, "BUILD_MANIFEST.yaml", buildManifest(0))

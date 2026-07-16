@@ -13,3 +13,6 @@ dist/
 .vscode/
 *.swp
 *.swo
+
+# User-local settings
+.claude/settings.local.json
