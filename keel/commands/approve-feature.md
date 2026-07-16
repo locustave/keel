@@ -37,6 +37,12 @@ Stop and report if:
 
 ---
 
+## Blocker Scan
+
+Before proceeding to the merge, scan `docs/features/{slug}/TDD.md` and `docs/features/{slug}/PRD.md` for any `## Blockers` section. If one exists with unresolved items, stop and report each blocker to the human. Do not proceed to the dry-run merge until the human explicitly acknowledges each blocker (by resolving it, removing the section, or confirming they accept the constraint).
+
+---
+
 ## Merge Steps
 
 Execute in order:

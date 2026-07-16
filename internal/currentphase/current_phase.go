@@ -58,10 +58,50 @@ func passedPhases(root string) map[int]bool {
 	return passed
 }
 
+func phaseStartedButUnclosed(root string, phase int) bool {
+	// Check if pre-manifest exists (written at phase start).
+	preManifest := filepath.Join(root, ".agent", "snapshots", fmt.Sprintf("phase_%d.pre.manifest.json", phase))
+	if _, err := os.Stat(preManifest); err != nil {
+		return false
+	}
+	// Check if gate exists (written at phase close).
+	gatePath := filepath.Join(root, ".agent", "phase_gates", fmt.Sprintf("phase_%d.gate.json", phase))
+	if _, err := os.Stat(gatePath); err == nil {
+		return false
+	}
+	// Check if failed gate exists.
+	failedPath := filepath.Join(root, ".agent", "phase_gates", fmt.Sprintf("phase_%d.failed.json", phase))
+	if _, err := os.Stat(failedPath); err == nil {
+		return false
+	}
+	return true
+}
+
 func failedGateExists(root string, phase int) bool {
 	path := filepath.Join(root, ".agent", "phase_gates", fmt.Sprintf("phase_%d.failed.json", phase))
 	_, err := os.Stat(path)
 	return err == nil
+}
+
+// AllPhasesComplete returns true if every phase listed in the BUILD_MANIFEST
+// has a passed gate. Returns false if there is no manifest or any phase is
+// still pending.
+func AllPhasesComplete(repoPath string) bool {
+	root, err := filepath.Abs(repoPath)
+	if err != nil {
+		return false
+	}
+	phases, err := manifestPhases(root)
+	if err != nil || len(phases) == 0 {
+		return false
+	}
+	passed := passedPhases(root)
+	for _, p := range phases {
+		if !passed[p] {
+			return false
+		}
+	}
+	return true
 }
 
 // Run reports current phase state to out. Returns exit code (0, 1, or 2).
@@ -115,6 +155,12 @@ func Run(repoPath string, out io.Writer) int {
 		fmt.Fprintf(out, "Next phase    : %d (blocked — resolve .agent/phase_gates/phase_%d.failed.json)\n", nextPhase, nextPhase)
 		fmt.Fprintln(out, "STATUS: blocked")
 		return 2
+	}
+
+	// Warn if the next phase was started but never closed.
+	if phaseStartedButUnclosed(root, nextPhase) {
+		fmt.Fprintf(out, "WARNING: phase %d was started but never closed.\n", nextPhase)
+		fmt.Fprintf(out, "  Run: keel phase close %d --criteria-json '[...]'\n", nextPhase)
 	}
 
 	fmt.Fprintf(out, "Passed phases : %s\n", doneStr)

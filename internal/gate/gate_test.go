@@ -107,6 +107,19 @@ func TestClosePassedPhase(t *testing.T) {
 	if !strings.Contains(string(runLog), "phase.closed") {
 		t.Error("run_log.jsonl missing phase.closed event")
 	}
+
+	// Verify run_log.md was generated.
+	runLogMD, err := os.ReadFile(filepath.Join(repo, ".agent", "run_log.md"))
+	if err != nil {
+		t.Fatalf("read run_log.md: %v", err)
+	}
+	md := string(runLogMD)
+	if !strings.Contains(md, "# Run Log") {
+		t.Error("run_log.md missing header")
+	}
+	if !strings.Contains(md, "| 1 | PASS |") {
+		t.Errorf("run_log.md missing phase 1 entry, got:\n%s", md)
+	}
 }
 
 func TestCloseFailedPhase(t *testing.T) {
@@ -193,6 +206,52 @@ phases:
 		if got != tt.want {
 			t.Errorf("readPhaseName(%d) = %q, want %q", tt.phase, got, tt.want)
 		}
+	}
+}
+
+func TestRunLogMD_AccumulatesEntries(t *testing.T) {
+	repo := t.TempDir()
+	setupRepo(t, repo)
+
+	// Close phase 1.
+	_, err := Close(CloseInput{
+		Phase:    1,
+		RepoPath: repo,
+		Name:     "Phase One",
+		ExitCriteriaResults: []ExitCriterionResult{
+			{Criterion: "tests pass", Passed: true},
+		},
+	})
+	if err != nil {
+		t.Fatalf("Close(1) error: %v", err)
+	}
+
+	// Close phase 2.
+	_, err = Close(CloseInput{
+		Phase:    2,
+		RepoPath: repo,
+		Name:     "Phase Two",
+		ExitCriteriaResults: []ExitCriterionResult{
+			{Criterion: "tests pass", Passed: false},
+		},
+	})
+	if err != nil {
+		t.Fatalf("Close(2) error: %v", err)
+	}
+
+	md, err := os.ReadFile(filepath.Join(repo, ".agent", "run_log.md"))
+	if err != nil {
+		t.Fatalf("read run_log.md: %v", err)
+	}
+	content := string(md)
+	if !strings.Contains(content, "| 1 | PASS |") {
+		t.Error("run_log.md missing phase 1 PASS entry")
+	}
+	if !strings.Contains(content, "| 2 | FAIL |") {
+		t.Error("run_log.md missing phase 2 FAIL entry")
+	}
+	if !strings.Contains(content, "**Total entries:** 2") {
+		t.Errorf("expected 2 total entries, got:\n%s", content)
 	}
 }
 

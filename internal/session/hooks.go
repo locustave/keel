@@ -65,7 +65,10 @@ func (h *HookInstaller) InstallClaudeSettings() error {
 	}
 
 	existing["hooks"] = map[string]interface{}{
-		"PreToolUse":  []interface{}{hookEntry(".agent/hooks/pre-tool")},
+		"PreToolUse": []interface{}{
+			hookEntry(".agent/hooks/pre-tool"),
+			hookEntry(".agent/hooks/policy-check.sh"),
+		},
 		"PostToolUse": []interface{}{hookEntry(".agent/hooks/post-tool")},
 		"Stop":        []interface{}{hookEntry(".agent/hooks/stop")},
 	}
@@ -98,9 +101,10 @@ func (h *HookInstaller) InstallCodexSettings() error {
 	setupPath := filepath.Join(codexDir, "setup.sh")
 	content := `#!/bin/sh
 # keel: Codex session setup
-# Exports hook paths for keel event tracking.
+# Exports hook paths for keel event tracking and policy enforcement.
 export KEEL_HOOKS_DIR=".agent/hooks"
 export KEEL_TRACKING="enabled"
+export KEEL_POLICY_HOOK=".agent/hooks/policy-check.sh"
 `
 	return os.WriteFile(setupPath, []byte(content), 0o755)
 }

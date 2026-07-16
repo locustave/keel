@@ -1,0 +1,28 @@
+Phase 2 Audit Log — Built-in Policy Bundles
+Status: passed
+Timestamp: 2026-07-14T01:36:53Z
+Agent: claude
+Model: claude-opus-4-6
+Git SHA before: 
+Git SHA after: db0c5428f1687d17fcd0400fcadb601e93a7597f
+Self-verification: pass
+
+Exit criteria:
+  [PASS] go test ./internal/policy/... passes
+  [PASS] Each bundle produces correct verdicts for a comprehensive set of test inputs
+  [PASS] Rego tests pass via OPA test runner
+
+Files changed (13):
+  internal/policy/builtin/active.rego
+  internal/policy/builtin/active_test.rego
+  internal/policy/builtin/embed.go
+  internal/policy/builtin/lite.rego
+  internal/policy/builtin/lite_test.rego
+  internal/policy/builtin/lockdown.rego
+  internal/policy/builtin/lockdown_test.rego
+  internal/policy/builtin/none.rego
+  internal/policy/bundles_test.go
+  .agent/sessions/20260629-133600-8a37ab/events.jsonl
+  .agent/sessions/20260629-133600-8a37ab/metrics.json
+  .agent/sessions/20260629-133600-8a37ab/state.json
+  internal/policy/engine.go

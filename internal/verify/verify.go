@@ -311,6 +311,27 @@ func Run(repoPath string, phase int) error {
 		}
 	}
 
+	// Detect started-but-unclosed phases: has start.json or pre-manifest but no gate.
+	snapshotsDir := filepath.Join(root, ".agent", "snapshots")
+	preManifestRe := regexp.MustCompile(`^phase_(\d+)\.pre\.manifest\.json$`)
+	if entries, err := os.ReadDir(snapshotsDir); err == nil {
+		for _, e := range entries {
+			m := preManifestRe.FindStringSubmatch(e.Name())
+			if m == nil {
+				continue
+			}
+			n, _ := strconv.Atoi(m[1])
+			gate := gateForPhase(root, n)
+			if gate == nil {
+				// Also check for failed gate.
+				failedPath := filepath.Join(root, ".agent", "phase_gates", fmt.Sprintf("phase_%d.failed.json", n))
+				if _, err := os.Stat(failedPath); err != nil {
+					failures = append(failures, fmt.Sprintf("phase %d was started (has pre-manifest) but never closed — run: keel phase close %d", n, n))
+				}
+			}
+		}
+	}
+
 	// Optional single-phase gate check.
 	if phase >= 0 {
 		gate := gateForPhase(root, phase)

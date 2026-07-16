@@ -146,7 +146,13 @@ Use the stack confirmed in `agent-rules.md ## Tech Stack`. Do not introduce new 
 
 ## Risks and Open Questions
 
-- {Risk or question}
+- {Risk or question — advisory items that do not block implementation}
+
+## Blockers
+
+{If any risk involves a missing backend entity, missing API route, or missing migration, it is a blocker, not a risk. List each blocker here. If none, omit this section entirely.}
+
+- {Blocker description}
 ```
 
 ### `docs/features/{slug}/BUILD_MANIFEST.yaml`
@@ -202,6 +208,14 @@ Assigned at approval. Will be populated by /approve-feature.
 
 ---
 
+## Blocker Classification Rule
+
+Any risk that involves a missing backend entity (model, table, migration), a missing API route, or a dependency on infrastructure that does not yet exist must be written as a `## Blockers` section in the TDD — not under `## Risks and Open Questions`. A risk note is advisory. A blocker is a stop condition.
+
+If the TDD contains a `## Blockers` section after drafting, stop before creating workspace files and surface each blocker to the human. Do not proceed until the human explicitly acknowledges each blocker (by resolving it, deferring the feature, or accepting the blocker as a known constraint).
+
+---
+
 ## Rules
 
 - Do not modify `BUILD_MANIFEST.yaml` (project root).
@@ -213,6 +227,56 @@ Assigned at approval. Will be populated by /approve-feature.
 - Do not run `keel plan-phases`.
 - Do not number feature phases relative to the project — use 1, 2, 3… in the feature manifest.
 - Stop if `docs/features/{slug}/` already exists and is non-empty. Report the conflict and ask the human whether to overwrite or pick a different slug.
+
+---
+
+## Review Summary
+
+After creating all four files, read them back and output a structured summary so the human can review the feature at a glance without opening each file:
+
+```text
+Feature Summary: {Feature Name}
+
+Problem   : {1-line problem statement from PRD}
+Goals     : - {Goal 1}
+            - {Goal 2}
+Non-Goals : - {Non-goal 1}
+Approach  : {1-line design summary from TDD}
+
+Components affected : {list from TDD, or "none"}
+New components      : {list from TDD, or "none"}
+New dependencies    : {list from TDD, or "none"}
+Blockers            : {list from TDD, or "none"}
+
+Phase Breakdown:
+  Phase 1: {name} — {goal}
+    Tasks ({count}): {task 1}, {task 2}, ...
+    Exit criteria ({count}): {criterion 1}, {criterion 2}, ...
+  Phase 2: {name} — {goal}
+    Tasks ({count}): {task 1}, {task 2}, ...
+    Exit criteria ({count}): {criterion 1}, {criterion 2}, ...
+  ...
+
+Total phases: {N} (will be assigned starting from project phase {last+1})
+```
+
+After the summary, print exactly:
+
+```text
+Questions? Ask about any part of the PRD, TDD, or phase plan.
+Say "looks good" to continue.
+```
+
+---
+
+## Interactive Review
+
+After printing the summary, **stop and wait for the human to respond**.
+
+- If the human asks a question about the PRD, TDD, phase plan, or any design decision, answer from the generated docs. You have all four files in context — do not re-read them unless the human modifies a file.
+- If the human requests a change (e.g., "add a phase for X", "remove that non-goal", "split phase 2"), apply the edit to the relevant file(s) under `docs/features/{slug}/`, then re-print only the changed portion of the summary.
+- If the human says "looks good", "approve", "continue", "done", "lgtm", or similar affirmative, proceed to the Final Report.
+- Do not proceed to the Final Report until the human signals approval. Do not prompt more than once — just wait.
 
 ---
 

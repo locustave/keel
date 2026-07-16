@@ -11,4 +11,5 @@ Rules:
 - Do not modify the project `BUILD_MANIFEST.yaml`.
 - Do not implement product code.
 - Do not run `keel plan-phases`.
-- Stop after the draft workspace is created and report the files created.
+- After creating the draft workspace, output the Review Summary and enter Interactive Review.
+- Do not print the Final Report until the human approves the draft.

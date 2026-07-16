@@ -216,6 +216,56 @@ Assigned at approval. Will be populated by /approve-feature.
 
 ---
 
+## Review Summary
+
+After creating all four files, read them back and output a structured summary so the human can review the feature at a glance without opening each file:
+
+```text
+Feature Summary: {Feature Name}
+
+Problem   : {1-line problem statement from PRD}
+Goals     : - {Goal 1}
+            - {Goal 2}
+Non-Goals : - {Non-goal 1}
+Approach  : {1-line design summary from TDD}
+
+Components affected : {list from TDD, or "none"}
+New components      : {list from TDD, or "none"}
+New dependencies    : {list from TDD, or "none"}
+Blockers            : {list from TDD, or "none"}
+
+Phase Breakdown:
+  Phase 1: {name} — {goal}
+    Tasks ({count}): {task 1}, {task 2}, ...
+    Exit criteria ({count}): {criterion 1}, {criterion 2}, ...
+  Phase 2: {name} — {goal}
+    Tasks ({count}): {task 1}, {task 2}, ...
+    Exit criteria ({count}): {criterion 1}, {criterion 2}, ...
+  ...
+
+Total phases: {N} (will be assigned starting from project phase {last+1})
+```
+
+After the summary, print exactly:
+
+```text
+Questions? Ask about any part of the PRD, TDD, or phase plan.
+Say "looks good" to continue.
+```
+
+---
+
+## Interactive Review
+
+After printing the summary, **stop and wait for the human to respond**.
+
+- If the human asks a question about the PRD, TDD, phase plan, or any design decision, answer from the generated docs. You have all four files in context — do not re-read them unless the human modifies a file.
+- If the human requests a change (e.g., "add a phase for X", "remove that non-goal", "split phase 2"), apply the edit to the relevant file(s) under `docs/features/{slug}/`, then re-print only the changed portion of the summary.
+- If the human says "looks good", "approve", "continue", "done", "lgtm", or similar affirmative, proceed to the Final Report.
+- Do not proceed to the Final Report until the human signals approval. Do not prompt more than once — just wait.
+
+---
+
 ## Final Report
 
 End by reporting:
