@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tech Stack Detection — Keel Documentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<button class="sidebar-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')" aria-label="Toggle navigation">&#9776;</button>
+<div class="docs-layout">
+<nav class="sidebar">
+<div class="sidebar-logo">
+<a href="../index.html">
+<svg width="27" height="27" viewBox="0 0 32 32" fill="none" aria-hidden="true" style="display:block; flex-shrink:0;">
+  <circle cx="16" cy="16" r="13.4" stroke="#e9eef7" stroke-width="1.9"/>
+  <path d="M16 6.2 L21 17 L16 14.4 L11 17 Z" fill="#2f6dff"/>
+  <path d="M11.2 19 L16 25.8 L20.8 19 L16 21.4 Z" fill="#9fb2d6"/>
+</svg>
+<span class="logo-text"><span style="color:#2f6dff;">k</span>eel</span>
+<span class="logo-tag">docs</span>
+</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Getting Started</div>
+<a class="sidebar-link" href="../index.html">Overview</a>
+<a class="sidebar-link" href="../getting-started.html">Getting Started</a>
+<a class="sidebar-link" href="../how-keel-works.html">How Keel Works</a>
+<a class="sidebar-link" href="../configuration.html">Configuration</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">CLI Reference</div>
+<a class="sidebar-link" href="../cli/init.html">keel init</a>
+<a class="sidebar-link" href="../cli/phase.html">keel phase</a>
+<a class="sidebar-link" href="../cli/plan-phases.html">keel plan-phases</a>
+<a class="sidebar-link" href="../cli/current-phase.html">keel current-phase</a>
+<a class="sidebar-link" href="../cli/verify.html">keel verify</a>
+<a class="sidebar-link" href="../cli/rollback.html">keel rollback</a>
+<a class="sidebar-link" href="../cli/session.html">keel session</a>
+<a class="sidebar-link" href="../cli/report.html">keel report</a>
+<a class="sidebar-link" href="../cli/policy.html">keel policy</a>
+<a class="sidebar-link" href="../cli/merge-feature.html">keel merge-feature</a>
+<a class="sidebar-link" href="../cli/event.html">keel event</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Agent Commands</div>
+<a class="sidebar-link" href="../agent-commands/keel-run.html">/keel-run</a>
+<a class="sidebar-link" href="../agent-commands/new-feature.html">/new-feature</a>
+<a class="sidebar-link" href="../agent-commands/approve-feature.html">/approve-feature</a>
+<a class="sidebar-link" href="../agent-commands/rollback-phase.html">/rollback-phase</a>
+<a class="sidebar-link" href="../agent-commands/keel-create.html">/keel-create</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Features</div>
+<a class="sidebar-link" href="../features/phases.html">Phase System</a>
+<a class="sidebar-link" href="../features/policy.html">Policy Enforcement</a>
+<a class="sidebar-link" href="../features/sessions.html">Session Tracking</a>
+<a class="sidebar-link" href="../features/snapshots.html">Snapshots & Rollback</a>
+<a class="sidebar-link" href="../features/feature-workflow.html">Feature Workflow</a>
+<a class="sidebar-link" href="../features/rules.html">Harness Rules</a>
+<a class="sidebar-link" href="../features/audit.html">Audit Trail</a>
+<a class="sidebar-link active" href="../features/tech-stack.html">Tech Stack Detection</a>
+<a class="sidebar-link" href="../features/verification.html">Verification</a>
+</div>
+
+</nav>
+<main class="content">
+<div class="content-inner">
+<div class="breadcrumb"><a href="../index.html">Docs</a><span class="sep">/</span><a href="../features/phases.html">Features</a><span class="sep">/</span>Tech Stack Detection</div>
+<h1 id="tech-stack-detection">Tech Stack Detection</h1>
+<p>During <code>keel init</code>, Keel scans your project to detect your tech stack. The confirmed stack is written to <code>agent-rules.md</code> so your AI agent never has to guess.</p>
+<hr>
+<h2 id="how-detection-works">How Detection Works</h2>
+<p>Keel scans for common project files and configuration:</p>
+<table>
+<thead><tr>
+<th>Dimension</th>
+<th>Files Scanned</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><strong>Language / runtime</strong></td>
+<td><code>go.mod</code>, <code>package.json</code>, <code>requirements.txt</code>, <code>Cargo.toml</code>, <code>pom.xml</code>, <code>build.gradle</code>, <code>Gemfile</code>, <code>mix.exs</code></td>
+</tr>
+<tr>
+<td><strong>Data storage</strong></td>
+<td><code>docker-compose.yml</code> (service names), connection strings, ORM configs</td>
+</tr>
+<tr>
+<td><strong>Frontend / UI</strong></td>
+<td>React (<code>react</code> in package.json), Vue, Angular, Svelte, or server templates</td>
+</tr>
+<tr>
+<td><strong>Test runner</strong></td>
+<td><code>go test</code> (Go), <code>jest</code>/<code>vitest</code> (JS), <code>pytest</code> (Python), <code>cargo test</code> (Rust)</td>
+</tr>
+<tr>
+<td><strong>Deployment target</strong></td>
+<td><code>Dockerfile</code>, <code>docker-compose.yml</code>, <code>k8s/</code>, <code>serverless.yml</code>, <code>fly.toml</code></td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="interactive-confirmation">Interactive Confirmation</h2>
+<p>For each dimension, Keel shows what it detected and lets you confirm or override:</p>
+<pre><code>  Detected tech stack:
+    Language / runtime  : Go 1.22
+    Data storage        : PostgreSQL
+    Frontend / UI       : (not detected)
+    Test runner         : go test
+    Deployment target   : Docker Compose
+
+  Confirm or edit each value:
+
+  Language / runtime [Go 1.22]:         ← press Enter to accept
+  Data storage [PostgreSQL]:            ← press Enter to accept
+  Frontend / UI []: React + Vite        ← type to override
+  Test runner [go test]:                ← press Enter to accept
+  Deployment target [Docker Compose]:   ← press Enter to accept</code></pre>
+<h3 id="non-interactive-mode">Non-Interactive Mode</h3>
+<p>When stdin is not a terminal (e.g., CI), Keel uses detected values as-is without prompting.</p>
+<h3 id="skipping-detection">Skipping Detection</h3>
+<pre><code class="language-bash">keel init --skip-detect</code></pre>
+<p>The tech stack section in <code>agent-rules.md</code> will have placeholder dashes. The agent will ask tech stack questions during Phase 0 when generating the TDD.</p>
+<hr>
+<h2 id="where-the-stack-is-stored">Where the Stack Is Stored</h2>
+<p>The confirmed stack is written to the <code>## Tech Stack</code> section of <code>agent-rules.md</code>:</p>
+<pre><code class="language-markdown">## Tech Stack
+
+| Dimension          | Decision              |
+|--------------------|-----------------------|
+| Language / runtime | Go 1.22               |
+| Data storage       | PostgreSQL            |
+| Frontend / UI      | React + Vite          |
+| Test runner        | go test               |
+| Deployment target  | Docker Compose        |</code></pre>
+<hr>
+<h2 id="how-the-agent-uses-it">How the Agent Uses It</h2>
+<ol>
+<li><strong>During Phase 0</strong> — The agent reads <code>agent-rules.md</code>. If the tech stack is populated, it skips tech stack questions and uses those values directly when generating the TDD.</li>
+</ol>
+<ol>
+<li><strong>During every phase</strong> — The agent reads <code>agent-rules.md</code> first (it is the repo constitution). The tech stack ensures the agent uses your chosen language, framework, and tools.</li>
+</ol>
+<ol>
+<li><strong>During <code>/new-feature</code></strong> — Feature TDDs include a tech stack table that must match <code>agent-rules.md</code>. The agent cannot introduce new languages or frameworks without explicit approval.</li>
+</ol>
+<hr>
+<h2 id="changing-the-stack">Changing the Stack</h2>
+<p>Edit <code>agent-rules.md</code> directly. The agent reads whatever is there. There is no lock or validation on the tech stack values — they are advisory instructions that the agent follows.</p>
+<p>If you change the stack mid-project (e.g., switching from PostgreSQL to SQLite), update <code>agent-rules.md</code> and regenerate phase files:</p>
+<pre><code class="language-bash">keel plan-phases --confirm</code></pre>
+
+</div>
+</main>
+</div>
+</body>
+</html>

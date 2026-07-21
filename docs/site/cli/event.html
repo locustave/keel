@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>keel event — Keel Documentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<button class="sidebar-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')" aria-label="Toggle navigation">&#9776;</button>
+<div class="docs-layout">
+<nav class="sidebar">
+<div class="sidebar-logo">
+<a href="../index.html">
+<svg width="27" height="27" viewBox="0 0 32 32" fill="none" aria-hidden="true" style="display:block; flex-shrink:0;">
+  <circle cx="16" cy="16" r="13.4" stroke="#e9eef7" stroke-width="1.9"/>
+  <path d="M16 6.2 L21 17 L16 14.4 L11 17 Z" fill="#2f6dff"/>
+  <path d="M11.2 19 L16 25.8 L20.8 19 L16 21.4 Z" fill="#9fb2d6"/>
+</svg>
+<span class="logo-text"><span style="color:#2f6dff;">k</span>eel</span>
+<span class="logo-tag">docs</span>
+</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Getting Started</div>
+<a class="sidebar-link" href="../index.html">Overview</a>
+<a class="sidebar-link" href="../getting-started.html">Getting Started</a>
+<a class="sidebar-link" href="../how-keel-works.html">How Keel Works</a>
+<a class="sidebar-link" href="../configuration.html">Configuration</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">CLI Reference</div>
+<a class="sidebar-link" href="../cli/init.html">keel init</a>
+<a class="sidebar-link" href="../cli/phase.html">keel phase</a>
+<a class="sidebar-link" href="../cli/plan-phases.html">keel plan-phases</a>
+<a class="sidebar-link" href="../cli/current-phase.html">keel current-phase</a>
+<a class="sidebar-link" href="../cli/verify.html">keel verify</a>
+<a class="sidebar-link" href="../cli/rollback.html">keel rollback</a>
+<a class="sidebar-link" href="../cli/session.html">keel session</a>
+<a class="sidebar-link" href="../cli/report.html">keel report</a>
+<a class="sidebar-link" href="../cli/policy.html">keel policy</a>
+<a class="sidebar-link" href="../cli/merge-feature.html">keel merge-feature</a>
+<a class="sidebar-link active" href="../cli/event.html">keel event</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Agent Commands</div>
+<a class="sidebar-link" href="../agent-commands/keel-run.html">/keel-run</a>
+<a class="sidebar-link" href="../agent-commands/new-feature.html">/new-feature</a>
+<a class="sidebar-link" href="../agent-commands/approve-feature.html">/approve-feature</a>
+<a class="sidebar-link" href="../agent-commands/rollback-phase.html">/rollback-phase</a>
+<a class="sidebar-link" href="../agent-commands/keel-create.html">/keel-create</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Features</div>
+<a class="sidebar-link" href="../features/phases.html">Phase System</a>
+<a class="sidebar-link" href="../features/policy.html">Policy Enforcement</a>
+<a class="sidebar-link" href="../features/sessions.html">Session Tracking</a>
+<a class="sidebar-link" href="../features/snapshots.html">Snapshots & Rollback</a>
+<a class="sidebar-link" href="../features/feature-workflow.html">Feature Workflow</a>
+<a class="sidebar-link" href="../features/rules.html">Harness Rules</a>
+<a class="sidebar-link" href="../features/audit.html">Audit Trail</a>
+<a class="sidebar-link" href="../features/tech-stack.html">Tech Stack Detection</a>
+<a class="sidebar-link" href="../features/verification.html">Verification</a>
+</div>
+
+</nav>
+<main class="content">
+<div class="content-inner">
+<div class="breadcrumb"><a href="../index.html">Docs</a><span class="sep">/</span><a href="../cli/init.html">CLI Reference</a><span class="sep">/</span>keel event</div>
+<h1 id="keel-event">keel event</h1>
+<p>Manage keel events.</p>
+<hr>
+<h2 id="usage">Usage</h2>
+<pre><code class="language-bash">keel event append [flags]</code></pre>
+<h2 id="subcommands">Subcommands</h2>
+<h3 id="keel-event-append">keel event append</h3>
+<p>Append an event to the active session ledger. Primarily used by hook scripts to record tool calls and other events.</p>
+<p><strong>Flags:</strong></p>
+<table>
+<thead><tr>
+<th>Flag</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>--repo</code></td>
+<td>string</td>
+<td><code>.</code></td>
+<td>Path to repository root</td>
+</tr>
+<tr>
+<td><code>--type</code></td>
+<td>string</td>
+<td>required</td>
+<td>Event type (e.g., <code>tool_call_completed</code>)</td>
+</tr>
+<tr>
+<td><code>--actor-type</code></td>
+<td>string</td>
+<td><code>keel</code></td>
+<td>Actor type: <code>keel</code>, <code>tool</code>, <code>hook</code>, <code>agent</code>, <code>human</code></td>
+</tr>
+<tr>
+<td><code>--actor-name</code></td>
+<td>string</td>
+<td><code>keel-cli</code></td>
+<td>Actor name</td>
+</tr>
+<tr>
+<td><code>--phase-id</code></td>
+<td>string</td>
+<td></td>
+<td>Current phase ID (optional)</td>
+</tr>
+<tr>
+<td><code>--tool-name</code></td>
+<td>string</td>
+<td></td>
+<td>Tool name (optional)</td>
+</tr>
+<tr>
+<td><code>--metadata</code></td>
+<td>string</td>
+<td></td>
+<td>JSON metadata string (optional)</td>
+</tr>
+<tr>
+<td><code>--token-usage</code></td>
+<td>string</td>
+<td></td>
+<td>JSON token usage (optional)</td>
+</tr>
+</tbody></table>
+<h2 id="examples">Examples</h2>
+<pre><code class="language-bash"># Record a tool call
+keel event append \
+  --type tool_call_completed \
+  --actor-type tool \
+  --actor-name Bash \
+  --phase-id phase_2 \
+  --tool-name Bash \
+  --metadata &#x27;{&quot;command&quot;:&quot;go test ./...&quot;,&quot;exit_code&quot;:0}&#x27;
+
+# Record token usage
+keel event append \
+  --type tool_call_completed \
+  --actor-type agent \
+  --actor-name claude \
+  --token-usage &#x27;{&quot;input_tokens&quot;:500,&quot;output_tokens&quot;:200,&quot;total_tokens&quot;:700}&#x27;</code></pre>
+<h2 id="notes">Notes</h2>
+<ul>
+<li>Events are appended to <code>.agent/sessions/&lt;active-session&gt;/events.jsonl</code></li>
+<li>This command is primarily used by hooks, not called directly</li>
+<li>Each event gets a timestamp automatically</li>
+</ul>
+
+</div>
+</main>
+</div>
+</body>
+</html>

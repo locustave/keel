@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuration — Keel Documentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<button class="sidebar-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')" aria-label="Toggle navigation">&#9776;</button>
+<div class="docs-layout">
+<nav class="sidebar">
+<div class="sidebar-logo">
+<a href="index.html">
+<svg width="27" height="27" viewBox="0 0 32 32" fill="none" aria-hidden="true" style="display:block; flex-shrink:0;">
+  <circle cx="16" cy="16" r="13.4" stroke="#e9eef7" stroke-width="1.9"/>
+  <path d="M16 6.2 L21 17 L16 14.4 L11 17 Z" fill="#2f6dff"/>
+  <path d="M11.2 19 L16 25.8 L20.8 19 L16 21.4 Z" fill="#9fb2d6"/>
+</svg>
+<span class="logo-text"><span style="color:#2f6dff;">k</span>eel</span>
+<span class="logo-tag">docs</span>
+</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Getting Started</div>
+<a class="sidebar-link" href="index.html">Overview</a>
+<a class="sidebar-link" href="getting-started.html">Getting Started</a>
+<a class="sidebar-link" href="how-keel-works.html">How Keel Works</a>
+<a class="sidebar-link active" href="configuration.html">Configuration</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">CLI Reference</div>
+<a class="sidebar-link" href="cli/init.html">keel init</a>
+<a class="sidebar-link" href="cli/phase.html">keel phase</a>
+<a class="sidebar-link" href="cli/plan-phases.html">keel plan-phases</a>
+<a class="sidebar-link" href="cli/current-phase.html">keel current-phase</a>
+<a class="sidebar-link" href="cli/verify.html">keel verify</a>
+<a class="sidebar-link" href="cli/rollback.html">keel rollback</a>
+<a class="sidebar-link" href="cli/session.html">keel session</a>
+<a class="sidebar-link" href="cli/report.html">keel report</a>
+<a class="sidebar-link" href="cli/policy.html">keel policy</a>
+<a class="sidebar-link" href="cli/merge-feature.html">keel merge-feature</a>
+<a class="sidebar-link" href="cli/event.html">keel event</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Agent Commands</div>
+<a class="sidebar-link" href="agent-commands/keel-run.html">/keel-run</a>
+<a class="sidebar-link" href="agent-commands/new-feature.html">/new-feature</a>
+<a class="sidebar-link" href="agent-commands/approve-feature.html">/approve-feature</a>
+<a class="sidebar-link" href="agent-commands/rollback-phase.html">/rollback-phase</a>
+<a class="sidebar-link" href="agent-commands/keel-create.html">/keel-create</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Features</div>
+<a class="sidebar-link" href="features/phases.html">Phase System</a>
+<a class="sidebar-link" href="features/policy.html">Policy Enforcement</a>
+<a class="sidebar-link" href="features/sessions.html">Session Tracking</a>
+<a class="sidebar-link" href="features/snapshots.html">Snapshots & Rollback</a>
+<a class="sidebar-link" href="features/feature-workflow.html">Feature Workflow</a>
+<a class="sidebar-link" href="features/rules.html">Harness Rules</a>
+<a class="sidebar-link" href="features/audit.html">Audit Trail</a>
+<a class="sidebar-link" href="features/tech-stack.html">Tech Stack Detection</a>
+<a class="sidebar-link" href="features/verification.html">Verification</a>
+</div>
+
+</nav>
+<main class="content">
+<div class="content-inner">
+<div class="breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span>Configuration</div>
+<h1 id="configuration">Configuration</h1>
+<p>Keel uses two configuration files: one for policy enforcement and one for session tracking. Both are created automatically by <code>keel init</code>.</p>
+<hr>
+<h2 id="policy-configuration">Policy Configuration</h2>
+<p><strong>File:</strong> <code>.keel/config.yaml</code></p>
+<p>Controls which policy bundle is active and how enforcement behaves.</p>
+<pre><code class="language-yaml"># keel policy configuration
+policy:
+  bundle: none              # Active policy bundle
+  approval_timeout: 5m      # How long to wait for human approval
+  max_denied_retries: 3     # Consecutive denials before halting the agent
+  # custom_bundles:
+  #   - /path/to/company-policies/</code></pre>
+<h3 id="fields">Fields</h3>
+<table>
+<thead><tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>bundle</code></td>
+<td>string</td>
+<td><code>none</code></td>
+<td>Active policy bundle: <code>none</code>, <code>lite</code>, <code>active</code>, or <code>lockdown</code></td>
+</tr>
+<tr>
+<td><code>approval_timeout</code></td>
+<td>duration</td>
+<td><code>5m</code></td>
+<td>Timeout for <code>require_approval</code> verdicts. Auto-denies on expiry.</td>
+</tr>
+<tr>
+<td><code>max_denied_retries</code></td>
+<td>int</td>
+<td><code>3</code></td>
+<td>After this many consecutive denials for the same action, the agent is halted.</td>
+</tr>
+<tr>
+<td><code>custom_bundles</code></td>
+<td>string[]</td>
+<td><code>[]</code></td>
+<td>Additional directories containing <code>.rego</code> policy files.</td>
+</tr>
+</tbody></table>
+<h3 id="changing-the-bundle">Changing the Bundle</h3>
+<pre><code class="language-bash"># Switch to active enforcement
+keel policy bundle set active
+
+# Check current settings
+keel policy bundle list</code></pre>
+<p>Or edit <code>.keel/config.yaml</code> directly.</p>
+<h3 id="custom-policies">Custom Policies</h3>
+<p>Place <code>.rego</code> files in <code>.keel/policies/</code> for project-specific rules. These are loaded <strong>after</strong> the built-in bundle and can override or extend it.</p>
+<p>Policies are loaded in this order (later policies take priority):</p>
+<ol>
+<li>Built-in bundle (embedded in the keel binary)</li>
+<li>Global user policies (<code>~/.config/keel/policies/</code>)</li>
+<li>Custom bundle directories (from <code>custom_bundles</code> config)</li>
+<li>Project policies (<code>.keel/policies/</code>)</li>
+</ol>
+<p>See <a href="features/policy.html">Policy Enforcement</a> for details on writing custom policies.</p>
+<hr>
+<h2 id="session-tracking-configuration">Session Tracking Configuration</h2>
+<p><strong>File:</strong> <code>.agent/keel/config.yaml</code></p>
+<p>Controls session tracking behavior and what data is captured.</p>
+<pre><code class="language-yaml">user:
+  name: null
+  email: null
+  id: null
+
+tracking:
+  enabled: true
+  mode: local                    # &quot;local&quot; or &quot;off&quot;
+  include_user_metadata: true
+  capture:
+    sessions: true               # Track session lifecycle
+    phases: true                 # Track phase start/completion
+    commands: true               # Track CLI command invocations
+    tools: true                  # Track tool usage
+    file_changes: true           # Track file modifications
+    git_diff: true               # Capture git diffs
+    tests: true                  # Track test runs
+    debug_loops: true            # Track debug iterations
+    token_usage: true            # Track token consumption
+    actor_context: true          # Capture actor identity
+    user_context: true           # Capture user context
+    implementer_context: true    # Capture implementer context
+  reduce_after_event: true
+  write_phase_summary_on_completion: true
+
+token_tracking:
+  mode: exact_or_estimated
+  fallback:
+    estimate_tokens: true
+    mark_estimated: true</code></pre>
+<h3 id="key-fields">Key Fields</h3>
+<table>
+<thead><tr>
+<th>Field</th>
+<th>Default</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>tracking.mode</code></td>
+<td><code>local</code></td>
+<td><code>local</code> enables session tracking, <code>off</code> disables it</td>
+</tr>
+<tr>
+<td><code>tracking.capture.*</code></td>
+<td>all <code>true</code></td>
+<td>Toggle individual capture categories</td>
+</tr>
+<tr>
+<td><code>user.name</code> / <code>user.email</code></td>
+<td><code>null</code></td>
+<td>Auto-detected from git config if not set</td>
+</tr>
+</tbody></table>
+<h3 id="setting-tracking-mode">Setting Tracking Mode</h3>
+<p>During <code>keel init</code>:</p>
+<pre><code class="language-bash">keel init --tracking local   # default — sessions enabled
+keel init --tracking off     # no session tracking</code></pre>
+<hr>
+<h2 id="agent-rules">Agent Rules</h2>
+<p><strong>File:</strong> <code>agent-rules.md</code></p>
+<p>The repo constitution. Every AI agent reads this file first. It contains:</p>
+<ul>
+<li><strong>Project identity</strong> — name, description</li>
+<li><strong>Tech Stack</strong> — language, data storage, frontend, test runner, deployment target (populated by <code>keel init</code>)</li>
+<li><strong>Rules</strong> — what the agent must and must not do</li>
+<li><strong>References</strong> — links to PRD, TDD, manifest</li>
+</ul>
+<p>The <code>## Tech Stack</code> section is particularly important — it prevents the agent from guessing your stack:</p>
+<pre><code class="language-markdown">## Tech Stack
+
+| Dimension          | Decision              |
+|--------------------|-----------------------|
+| Language / runtime | Go 1.22               |
+| Data storage       | PostgreSQL            |
+| Frontend / UI      | Server-rendered HTML  |
+| Test runner        | go test               |
+| Deployment target  | Docker Compose        |</code></pre>
+<hr>
+<h2 id="build-manifest">Build Manifest</h2>
+<p><strong>File:</strong> <code>BUILD_MANIFEST.yaml</code></p>
+<p>The ordered build plan. Generated by the agent during Phase 0 (or by <code>keel plan-phases</code>).</p>
+<pre><code class="language-yaml">title: BUILD_MANIFEST.yaml
+source: BUILD_MANIFEST.yaml
+planning_scope: keel-generation-bootstrap
+phases:
+  - phase: 0
+    name: Controlled Execution Harness Bootstrap
+    goal: Generate TDD, manifest, and phase build files
+    inputs:
+      - docs/PRD.md
+    tasks:
+      - Generate TDD from PRD
+      - Create BUILD_MANIFEST.yaml
+    exit_criteria:
+      - bash scripts/verify_phase0.sh exits 0
+    out_of_scope:
+      - Product code
+
+  - phase: 1
+    name: Database Schema
+    goal: Create PostgreSQL schema and migrations
+    inputs:
+      - docs/PRD.md
+      - docs/TDD.md
+    outputs:
+      - migrations/001_create_urls.sql
+    tasks:
+      - Create schema migration
+      - Configure Docker Compose database service
+    exit_criteria:
+      - docker compose up -d exits 0
+      - migration applies cleanly
+    out_of_scope:
+      - API endpoints
+      - Frontend</code></pre>
+<h3 id="phase-fields">Phase Fields</h3>
+<table>
+<thead><tr>
+<th>Field</th>
+<th>Required</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>phase</code></td>
+<td>yes</td>
+<td>Zero-indexed phase number. Must be contiguous (0, 1, 2, ...).</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>yes</td>
+<td>Human-readable phase name</td>
+</tr>
+<tr>
+<td><code>goal</code></td>
+<td>yes</td>
+<td>Single-sentence objective</td>
+</tr>
+<tr>
+<td><code>inputs</code></td>
+<td>no</td>
+<td>Files the agent reads before starting</td>
+</tr>
+<tr>
+<td><code>outputs</code></td>
+<td>no</td>
+<td>Files the phase should produce</td>
+</tr>
+<tr>
+<td><code>tasks</code></td>
+<td>yes</td>
+<td>List of tasks to complete</td>
+</tr>
+<tr>
+<td><code>exit_criteria</code></td>
+<td>yes</td>
+<td>Commands or conditions that must pass</td>
+</tr>
+<tr>
+<td><code>out_of_scope</code></td>
+<td>no</td>
+<td>Explicit boundary declarations</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="phase-build-files">Phase Build Files</h2>
+<p><strong>Location:</strong> <code>docs/phases/phase_N.md</code></p>
+<p>Each phase has a detailed build file that the agent reads during <code>/keel-run N</code>. Structure:</p>
+<pre><code class="language-markdown"># Phase N — Phase Name
+
+## Phase Goal
+What this phase accomplishes.
+
+## Allowed Paths
+Files the agent may create or modify:
+- `internal/api/`
+- `internal/db/`
+
+## Blocked Paths
+Files the agent must NOT touch:
+- `docs/PRD.md`
+- `BUILD_MANIFEST.yaml`
+
+## Manifest Tasks
+Tasks from the manifest:
+- Task 1
+- Task 2
+
+## Tasks
+Detailed implementation instructions.
+
+## Verification Commands
+Commands the agent runs to verify:
+- `go test ./internal/api/...`
+- `docker compose up -d`
+
+## Exit Criteria
+What must be true for the phase to pass.
+
+## Out of Scope
+What this phase explicitly does not include.</code></pre>
+<hr>
+<h2 id="environment-variables">Environment Variables</h2>
+<p>Keel does not require environment variables for normal operation. All configuration is file-based.</p>
+<hr>
+<h2 id="init-flags-reference">Init Flags Reference</h2>
+<pre><code class="language-bash">keel init [flags]
+
+Flags:
+  --repo string         Path to target repository (default &quot;.&quot;)
+  --prd string          Path to PRD file (auto-searches if not provided)
+  --force-template      Overwrite existing keel template files
+  --tracking string     Session tracking mode: local or off (default &quot;local&quot;)
+  --skip-detect         Skip tech stack detection and confirmation</code></pre>
+
+</div>
+</main>
+</div>
+</body>
+</html>

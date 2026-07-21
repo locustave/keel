@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Policy Enforcement — Keel Documentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<button class="sidebar-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')" aria-label="Toggle navigation">&#9776;</button>
+<div class="docs-layout">
+<nav class="sidebar">
+<div class="sidebar-logo">
+<a href="../index.html">
+<svg width="27" height="27" viewBox="0 0 32 32" fill="none" aria-hidden="true" style="display:block; flex-shrink:0;">
+  <circle cx="16" cy="16" r="13.4" stroke="#e9eef7" stroke-width="1.9"/>
+  <path d="M16 6.2 L21 17 L16 14.4 L11 17 Z" fill="#2f6dff"/>
+  <path d="M11.2 19 L16 25.8 L20.8 19 L16 21.4 Z" fill="#9fb2d6"/>
+</svg>
+<span class="logo-text"><span style="color:#2f6dff;">k</span>eel</span>
+<span class="logo-tag">docs</span>
+</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Getting Started</div>
+<a class="sidebar-link" href="../index.html">Overview</a>
+<a class="sidebar-link" href="../getting-started.html">Getting Started</a>
+<a class="sidebar-link" href="../how-keel-works.html">How Keel Works</a>
+<a class="sidebar-link" href="../configuration.html">Configuration</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">CLI Reference</div>
+<a class="sidebar-link" href="../cli/init.html">keel init</a>
+<a class="sidebar-link" href="../cli/phase.html">keel phase</a>
+<a class="sidebar-link" href="../cli/plan-phases.html">keel plan-phases</a>
+<a class="sidebar-link" href="../cli/current-phase.html">keel current-phase</a>
+<a class="sidebar-link" href="../cli/verify.html">keel verify</a>
+<a class="sidebar-link" href="../cli/rollback.html">keel rollback</a>
+<a class="sidebar-link" href="../cli/session.html">keel session</a>
+<a class="sidebar-link" href="../cli/report.html">keel report</a>
+<a class="sidebar-link" href="../cli/policy.html">keel policy</a>
+<a class="sidebar-link" href="../cli/merge-feature.html">keel merge-feature</a>
+<a class="sidebar-link" href="../cli/event.html">keel event</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Agent Commands</div>
+<a class="sidebar-link" href="../agent-commands/keel-run.html">/keel-run</a>
+<a class="sidebar-link" href="../agent-commands/new-feature.html">/new-feature</a>
+<a class="sidebar-link" href="../agent-commands/approve-feature.html">/approve-feature</a>
+<a class="sidebar-link" href="../agent-commands/rollback-phase.html">/rollback-phase</a>
+<a class="sidebar-link" href="../agent-commands/keel-create.html">/keel-create</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Features</div>
+<a class="sidebar-link" href="../features/phases.html">Phase System</a>
+<a class="sidebar-link active" href="../features/policy.html">Policy Enforcement</a>
+<a class="sidebar-link" href="../features/sessions.html">Session Tracking</a>
+<a class="sidebar-link" href="../features/snapshots.html">Snapshots & Rollback</a>
+<a class="sidebar-link" href="../features/feature-workflow.html">Feature Workflow</a>
+<a class="sidebar-link" href="../features/rules.html">Harness Rules</a>
+<a class="sidebar-link" href="../features/audit.html">Audit Trail</a>
+<a class="sidebar-link" href="../features/tech-stack.html">Tech Stack Detection</a>
+<a class="sidebar-link" href="../features/verification.html">Verification</a>
+</div>
+
+</nav>
+<main class="content">
+<div class="content-inner">
+<div class="breadcrumb"><a href="../index.html">Docs</a><span class="sep">/</span><a href="../features/phases.html">Features</a><span class="sep">/</span>Policy Enforcement</div>
+<h1 id="policy-enforcement">Policy Enforcement</h1>
+<p>Keel evaluates every agent tool action against OPA/Rego policies before execution. This gives you control over what your AI agent can do, from permissive (allow everything) to restrictive (require approval for most writes).</p>
+<hr>
+<h2 id="how-it-works">How It Works</h2>
+<p>When an AI agent calls a tool (run a shell command, write a file, read a file), the pre-tool hook intercepts the call and passes it to <code>keel policy eval</code>. The policy engine:</p>
+<ol>
+<li><strong>Normalizes</strong> the tool call into a standard action type</li>
+<li><strong>Evaluates</strong> the action against loaded Rego policies</li>
+<li><strong>Returns a verdict</strong>: <code>allow</code>, <code>deny</code>, or <code>require_approval</code></li>
+</ol>
+<pre><code>Agent calls Bash(&quot;git push origin main&quot;)
+    │
+    ▼
+Pre-tool hook intercepts
+    │
+    ▼
+keel policy eval --tool Bash --input &#x27;{&quot;command&quot;:&quot;git push origin main&quot;}&#x27;
+    │
+    ▼
+Normalize: action = &quot;git.push&quot;
+    │
+    ▼
+Evaluate against active policy bundle
+    │
+    ▼
+Verdict: &quot;require_approval&quot; (if active/lockdown bundle)
+    │
+    ▼
+Prompt human for approval (or auto-deny on timeout)</code></pre>
+<hr>
+<h2 id="action-types">Action Types</h2>
+<p>Keel recognizes 11 action types. Every tool call is classified into one:</p>
+<table>
+<thead><tr>
+<th>Action</th>
+<th>Triggered By</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>shell.exec</code></td>
+<td>Bash (general commands)</td>
+<td>Any shell command not classified as another type</td>
+</tr>
+<tr>
+<td><code>file.write</code></td>
+<td>Write, Edit tools</td>
+<td>Creating or modifying files</td>
+</tr>
+<tr>
+<td><code>file.read</code></td>
+<td>Read tool (non-secrets)</td>
+<td>Reading files</td>
+</tr>
+<tr>
+<td><code>file.delete</code></td>
+<td>Bash with <code>rm</code></td>
+<td>Deleting files</td>
+</tr>
+<tr>
+<td><code>secret.access</code></td>
+<td>Read tool on <code>.env</code>, <code>.pem</code>, <code>.key</code>, credentials</td>
+<td>Accessing sensitive files</td>
+</tr>
+<tr>
+<td><code>git.commit</code></td>
+<td>Bash with <code>git commit</code></td>
+<td>Creating git commits</td>
+</tr>
+<tr>
+<td><code>git.push</code></td>
+<td>Bash with <code>git push</code></td>
+<td>Pushing to remote</td>
+</tr>
+<tr>
+<td><code>pr.create</code></td>
+<td>Bash with <code>gh pr create</code> or <code>hub pull-request</code></td>
+<td>Creating pull requests</td>
+</tr>
+<tr>
+<td><code>pr.merge</code></td>
+<td>Bash with <code>gh pr merge</code></td>
+<td>Merging pull requests</td>
+</tr>
+<tr>
+<td><code>deploy.trigger</code></td>
+<td>Bash with <code>kubectl</code>, <code>terraform</code>, <code>fly</code>, <code>gcloud</code>, <code>aws</code></td>
+<td>Deployment commands</td>
+</tr>
+<tr>
+<td><code>mcp.tool_call</code></td>
+<td>MCP tool invocations</td>
+<td>External tool calls via MCP</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="verdicts">Verdicts</h2>
+<p>Every policy evaluation returns one of three verdicts:</p>
+<table>
+<thead><tr>
+<th>Verdict</th>
+<th>Effect</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>allow</code></td>
+<td>Action proceeds. Exit code 0.</td>
+</tr>
+<tr>
+<td><code>deny</code></td>
+<td>Action is blocked. Reason is logged. Exit code 1.</td>
+</tr>
+<tr>
+<td><code>require_approval</code></td>
+<td>Action pauses. Human is prompted to approve or deny within the timeout.</td>
+</tr>
+</tbody></table>
+<h3 id="approval-flow">Approval Flow</h3>
+<p>When a <code>require_approval</code> verdict is returned:</p>
+<ol>
+<li>Keel prints the action details, reason, and timeout duration</li>
+<li>Waits for human input: <code>y</code> to approve, <code>N</code> to deny</li>
+<li>If the timeout expires, the action is auto-denied</li>
+<li>The decision is logged to the audit trail</li>
+</ol>
+<hr>
+<h2 id="built-in-bundles">Built-in Bundles</h2>
+<p>Keel ships four policy bundles, from most permissive to most restrictive:</p>
+<h3 id="none-default"><code>none</code> (default)</h3>
+<p>No enforcement. Every action is allowed.</p>
+<pre><code>allow everything</code></pre>
+<p>Use when you trust the agent fully or are just getting started.</p>
+<h3 id="lite"><code>lite</code></h3>
+<p>Blocks known dangerous shell commands. Everything else is allowed.</p>
+<p><strong>Denied commands:</strong></p>
+<ul>
+<li><code>rm -rf /</code></li>
+<li><code>curl ... | sh</code> or <code>wget ... | sh</code> (piped execution)</li>
+<li><code>chmod 777</code></li>
+<li><code>mkfs</code></li>
+<li><code>dd if=</code></li>
+</ul>
+<p>Use as a safety net against obviously destructive commands.</p>
+<h3 id="active"><code>active</code></h3>
+<p>Balanced enforcement. Includes everything in <code>lite</code>, plus:</p>
+<p><strong>Requires approval for:</strong></p>
+<ul>
+<li><code>git.push</code> to <code>main</code> or <code>master</code> branches</li>
+<li><code>pr.merge</code></li>
+<li><code>deploy.trigger</code></li>
+<li><code>secret.access</code></li>
+</ul>
+<p><strong>Denies:</strong></p>
+<ul>
+<li><code>file.write</code> outside phase allowed paths</li>
+<li>Deleting governance files (<code>go.mod</code>, <code>go.sum</code>, <code>CLAUDE.md</code>, <code>BUILD_MANIFEST.yaml</code>)</li>
+</ul>
+<p>Use for production projects where you want control over deployments and secrets.</p>
+<h3 id="lockdown"><code>lockdown</code></h3>
+<p>Default-deny. Most actions require human approval.</p>
+<p><strong>Allows without approval:</strong></p>
+<ul>
+<li><code>file.read</code> (non-secrets)</li>
+<li>Safe commands: <code>go test</code>, <code>make test</code>, <code>golangci-lint</code>, <code>npm test</code></li>
+</ul>
+<p><strong>Requires approval for:</strong></p>
+<ul>
+<li>Everything else</li>
+</ul>
+<p>Use when running an untrusted agent or working with sensitive codebases.</p>
+<hr>
+<h2 id="switching-bundles">Switching Bundles</h2>
+<pre><code class="language-bash"># View current bundle and loaded policies
+keel policy bundle list
+
+# Switch to a different bundle
+keel policy bundle set active
+keel policy bundle set lockdown
+
+# Switch back to no enforcement
+keel policy bundle set none</code></pre>
+<p>The active bundle is stored in <code>.keel/config.yaml</code>.</p>
+<hr>
+<h2 id="testing-policies">Testing Policies</h2>
+<h3 id="explain-mode">Explain Mode</h3>
+<p>See what would happen for a specific action without executing it:</p>
+<pre><code class="language-bash"># Would this command be allowed?
+keel policy explain --tool Bash --input &#x27;{&quot;command&quot;:&quot;git push origin main&quot;}&#x27;
+
+# Output:
+# Action:  git.push
+# Verdict: require_approval
+# Reason:  pushing to main requires approval
+# Risk:    high
+# Bundle:  active</code></pre>
+<h3 id="rego-unit-tests">Rego Unit Tests</h3>
+<p>Write <code>_test.rego</code> files alongside your custom policies:</p>
+<pre><code class="language-bash"># Run policy tests
+keel policy test
+
+# Test specific directory
+keel policy test --policies .keel/policies</code></pre>
+<hr>
+<h2 id="writing-custom-policies">Writing Custom Policies</h2>
+<p>Create <code>.rego</code> files in <code>.keel/policies/</code>. Policies must use the <code>keel</code> package and return a <code>decision</code> object.</p>
+<h3 id="example-block-deployments-on-fridays">Example: Block Deployments on Fridays</h3>
+<pre><code class="language-rego">package keel
+
+import rego.v1
+
+decision := {&quot;decision&quot;: &quot;deny&quot;, &quot;reason&quot;: &quot;no deployments on Fridays&quot;} if {
+    input.action == &quot;deploy.trigger&quot;
+    day := time.weekday(time.now_ns())
+    day == &quot;Friday&quot;
+}</code></pre>
+<h3 id="example-require-approval-for-large-file-writes">Example: Require Approval for Large File Writes</h3>
+<pre><code class="language-rego">package keel
+
+import rego.v1
+
+decision := {&quot;decision&quot;: &quot;require_approval&quot;, &quot;reason&quot;: &quot;large file write requires review&quot;} if {
+    input.action == &quot;file.write&quot;
+    count(input.targets) &gt; 5
+}</code></pre>
+<h3 id="policy-input-schema">Policy Input Schema</h3>
+<p>Your Rego policies receive this input:</p>
+<pre><code class="language-json">{
+  &quot;action&quot;: &quot;file.write&quot;,
+  &quot;command&quot;: &quot;write to internal/api/handler.go&quot;,
+  &quot;targets&quot;: [&quot;internal/api/handler.go&quot;],
+  &quot;risk&quot;: &quot;medium&quot;,
+  &quot;phase&quot;: 2,
+  &quot;session_id&quot;: &quot;abc-123&quot;,
+  &quot;actor&quot;: &quot;claude&quot;,
+  &quot;actor_type&quot;: &quot;agent&quot;,
+  &quot;branch&quot;: &quot;main&quot;,
+  &quot;allowed_paths&quot;: [&quot;internal/api/&quot;, &quot;internal/db/&quot;],
+  &quot;timestamp&quot;: &quot;2026-07-20T14:00:00Z&quot;
+}</code></pre>
+<h3 id="decision-format">Decision Format</h3>
+<p>Your policy must return:</p>
+<pre><code class="language-json">{
+  &quot;decision&quot;: &quot;allow|deny|require_approval&quot;,
+  &quot;reason&quot;: &quot;human-readable explanation&quot;
+}</code></pre>
+<hr>
+<h2 id="policy-loading-order">Policy Loading Order</h2>
+<p>Policies are loaded and merged in this order. Later policies take priority:</p>
+<ol>
+<li><strong>Built-in bundle</strong> — embedded in the keel binary (selected by <code>config.bundle</code>)</li>
+<li><strong>Global user policies</strong> — <code>~/.config/keel/policies/*.rego</code></li>
+<li><strong>Custom bundle directories</strong> — paths listed in <code>config.custom_bundles</code></li>
+<li><strong>Project policies</strong> — <code>.keel/policies/*.rego</code></li>
+</ol>
+<hr>
+<h2 id="retry-and-halt">Retry and Halt</h2>
+<p>If an action is denied, the agent may retry. Keel tracks consecutive denials per action type. After <code>max_denied_retries</code> (default: 3) consecutive denials, the engine halts and refuses all further actions until reset.</p>
+<p>This prevents agents from brute-forcing around policy restrictions.</p>
+<hr>
+<h2 id="audit-trail">Audit Trail</h2>
+<p>Every policy evaluation is logged:</p>
+<ul>
+<li><strong>Allow</strong> — logged silently to <code>.agent/audit.jsonl</code></li>
+<li><strong>Deny</strong> — logged with reason, printed to stderr</li>
+<li><strong>Require approval</strong> — logged with the human's decision (approved or denied)</li>
+</ul>
+<p>Query the audit trail to see all policy decisions for a session:</p>
+<pre><code class="language-bash">keel report tools    # shows tool call counts and failure rates</code></pre>
+
+</div>
+</main>
+</div>
+</body>
+</html>

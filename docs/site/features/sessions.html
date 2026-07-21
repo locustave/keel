@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session Tracking — Keel Documentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<button class="sidebar-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')" aria-label="Toggle navigation">&#9776;</button>
+<div class="docs-layout">
+<nav class="sidebar">
+<div class="sidebar-logo">
+<a href="../index.html">
+<svg width="27" height="27" viewBox="0 0 32 32" fill="none" aria-hidden="true" style="display:block; flex-shrink:0;">
+  <circle cx="16" cy="16" r="13.4" stroke="#e9eef7" stroke-width="1.9"/>
+  <path d="M16 6.2 L21 17 L16 14.4 L11 17 Z" fill="#2f6dff"/>
+  <path d="M11.2 19 L16 25.8 L20.8 19 L16 21.4 Z" fill="#9fb2d6"/>
+</svg>
+<span class="logo-text"><span style="color:#2f6dff;">k</span>eel</span>
+<span class="logo-tag">docs</span>
+</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Getting Started</div>
+<a class="sidebar-link" href="../index.html">Overview</a>
+<a class="sidebar-link" href="../getting-started.html">Getting Started</a>
+<a class="sidebar-link" href="../how-keel-works.html">How Keel Works</a>
+<a class="sidebar-link" href="../configuration.html">Configuration</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">CLI Reference</div>
+<a class="sidebar-link" href="../cli/init.html">keel init</a>
+<a class="sidebar-link" href="../cli/phase.html">keel phase</a>
+<a class="sidebar-link" href="../cli/plan-phases.html">keel plan-phases</a>
+<a class="sidebar-link" href="../cli/current-phase.html">keel current-phase</a>
+<a class="sidebar-link" href="../cli/verify.html">keel verify</a>
+<a class="sidebar-link" href="../cli/rollback.html">keel rollback</a>
+<a class="sidebar-link" href="../cli/session.html">keel session</a>
+<a class="sidebar-link" href="../cli/report.html">keel report</a>
+<a class="sidebar-link" href="../cli/policy.html">keel policy</a>
+<a class="sidebar-link" href="../cli/merge-feature.html">keel merge-feature</a>
+<a class="sidebar-link" href="../cli/event.html">keel event</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Agent Commands</div>
+<a class="sidebar-link" href="../agent-commands/keel-run.html">/keel-run</a>
+<a class="sidebar-link" href="../agent-commands/new-feature.html">/new-feature</a>
+<a class="sidebar-link" href="../agent-commands/approve-feature.html">/approve-feature</a>
+<a class="sidebar-link" href="../agent-commands/rollback-phase.html">/rollback-phase</a>
+<a class="sidebar-link" href="../agent-commands/keel-create.html">/keel-create</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Features</div>
+<a class="sidebar-link" href="../features/phases.html">Phase System</a>
+<a class="sidebar-link" href="../features/policy.html">Policy Enforcement</a>
+<a class="sidebar-link active" href="../features/sessions.html">Session Tracking</a>
+<a class="sidebar-link" href="../features/snapshots.html">Snapshots & Rollback</a>
+<a class="sidebar-link" href="../features/feature-workflow.html">Feature Workflow</a>
+<a class="sidebar-link" href="../features/rules.html">Harness Rules</a>
+<a class="sidebar-link" href="../features/audit.html">Audit Trail</a>
+<a class="sidebar-link" href="../features/tech-stack.html">Tech Stack Detection</a>
+<a class="sidebar-link" href="../features/verification.html">Verification</a>
+</div>
+
+</nav>
+<main class="content">
+<div class="content-inner">
+<div class="breadcrumb"><a href="../index.html">Docs</a><span class="sep">/</span><a href="../features/phases.html">Features</a><span class="sep">/</span>Session Tracking</div>
+<h1 id="session-tracking">Session Tracking</h1>
+<p>Sessions group related phase executions into a single tracked unit. They capture events, token usage, tool calls, and phase transitions, giving you a complete picture of what happened during a build.</p>
+<hr>
+<h2 id="what-is-a-session">What Is a Session?</h2>
+<p>A session represents a continuous period of work on your project. When you start building phases, a session tracks everything that happens: which phases were started, which tools were called, how many tokens were used, and what the outcomes were.</p>
+<p>Sessions are stored under <code>.agent/sessions/&lt;session-id&gt;/</code>.</p>
+<hr>
+<h2 id="session-lifecycle">Session Lifecycle</h2>
+<h3 id="starting-a-session">Starting a Session</h3>
+<pre><code class="language-bash">keel session start \
+  --implementer claude-code \
+  --implementer-type agent</code></pre>
+<p>This creates a new session directory with:</p>
+<ul>
+<li><code>session.json</code> — session metadata (ID, start time, identity)</li>
+<li><code>events.jsonl</code> — append-only event ledger</li>
+<li><code>state.json</code> — derived state (computed from events)</li>
+<li><code>metrics.json</code> — aggregated metrics</li>
+</ul>
+<p>Identity is auto-detected from git config if <code>--name</code> and <code>--email</code> are not provided.</p>
+<p>Sessions are also started automatically by <code>keel phase start</code> if no active session exists.</p>
+<h3 id="checking-the-active-session">Checking the Active Session</h3>
+<pre><code class="language-bash">keel session current
+# Output: a1b2c3d4-e5f6-7890-abcd-ef1234567890</code></pre>
+<p>The active session pointer is stored at <code>.agent/keel/current-session</code>.</p>
+<h3 id="listing-all-sessions">Listing All Sessions</h3>
+<pre><code class="language-bash">keel session list
+# Output:
+# * a1b2c3d4  2026-07-20T14:00:00Z  active
+#   x9y8z7w6  2026-07-19T10:00:00Z  completed</code></pre>
+<p>The active session is marked with <code>*</code>.</p>
+<h3 id="ending-a-session">Ending a Session</h3>
+<pre><code class="language-bash"># End the active session
+keel session end
+
+# End a specific session
+keel session end a1b2c3d4-e5f6-7890-abcd-ef1234567890</code></pre>
+<p>Sessions also auto-close when all manifest phases have passed gates.</p>
+<hr>
+<h2 id="events">Events</h2>
+<p>Events are appended to <code>.agent/sessions/&lt;id&gt;/events.jsonl</code> as things happen. Each event has:</p>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;phase_started&quot;,
+  &quot;timestamp&quot;: &quot;2026-07-20T14:00:00Z&quot;,
+  &quot;phase_id&quot;: &quot;phase_1&quot;,
+  &quot;actor&quot;: {
+    &quot;type&quot;: &quot;agent&quot;,
+    &quot;name&quot;: &quot;claude-code&quot;
+  },
+  &quot;metadata&quot;: {}
+}</code></pre>
+<h3 id="event-types">Event Types</h3>
+<table>
+<thead><tr>
+<th>Event</th>
+<th>Emitted By</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>phase_started</code></td>
+<td><code>keel phase start</code></td>
+<td>Phase execution begins</td>
+</tr>
+<tr>
+<td><code>phase_completed</code></td>
+<td><code>keel phase close</code></td>
+<td>Phase completed successfully</td>
+</tr>
+<tr>
+<td><code>phase_failed</code></td>
+<td><code>keel phase failed</code></td>
+<td>Phase failed exit criteria</td>
+</tr>
+<tr>
+<td><code>tool_call_started</code></td>
+<td>Pre-tool hook</td>
+<td>Before a tool invocation</td>
+</tr>
+<tr>
+<td><code>tool_call_completed</code></td>
+<td>Post-tool hook</td>
+<td>After tool execution</td>
+</tr>
+<tr>
+<td><code>policy_evaluated</code></td>
+<td>Policy engine</td>
+<td>Policy verdict recorded</td>
+</tr>
+<tr>
+<td><code>rollback_executed</code></td>
+<td><code>keel rollback --confirm</code></td>
+<td>Rollback completed</td>
+</tr>
+<tr>
+<td><code>preflight_completed</code></td>
+<td>Preflight hook</td>
+<td>Context capture</td>
+</tr>
+</tbody></table>
+<h3 id="appending-custom-events">Appending Custom Events</h3>
+<pre><code class="language-bash">keel event append \
+  --type tool_call_completed \
+  --actor-type tool \
+  --actor-name &quot;Bash&quot; \
+  --phase-id phase_2 \
+  --tool-name Bash \
+  --metadata &#x27;{&quot;command&quot;:&quot;go test ./...&quot;,&quot;exit_code&quot;:0}&#x27; \
+  --token-usage &#x27;{&quot;input_tokens&quot;:100,&quot;output_tokens&quot;:50,&quot;total_tokens&quot;:150}&#x27;</code></pre>
+<hr>
+<h2 id="session-reports">Session Reports</h2>
+<h3 id="full-session-summary">Full Session Summary</h3>
+<pre><code class="language-bash">keel report session</code></pre>
+<p>Shows: session ID, duration, phases completed, total events, tool call summary.</p>
+<pre><code class="language-bash"># Report for a specific session
+keel report session a1b2c3d4</code></pre>
+<h3 id="phase-report">Phase Report</h3>
+<pre><code class="language-bash">keel report phase phase_2</code></pre>
+<p>Shows: phase duration, tasks completed, files changed, exit criteria results.</p>
+<h3 id="token-usage-report">Token Usage Report</h3>
+<pre><code class="language-bash">keel report tokens
+
+# Group by phase, implementer, or actor
+keel report tokens --group-by phase
+keel report tokens --group-by implementer</code></pre>
+<p>Shows: input tokens, output tokens, total tokens, broken down by the selected grouping.</p>
+<h3 id="tool-usage-report">Tool Usage Report</h3>
+<pre><code class="language-bash">keel report tools</code></pre>
+<p>Shows: tool call counts, success/failure rates, most-used tools.</p>
+<h3 id="debug-loop-report">Debug Loop Report</h3>
+<pre><code class="language-bash">keel report debug</code></pre>
+<p>Shows: debug loop counts — how many times the agent retried failing operations.</p>
+<hr>
+<h2 id="session-directory-structure">Session Directory Structure</h2>
+<pre><code>.agent/sessions/&lt;session-id&gt;/
+├── session.json          # Session metadata
+├── events.jsonl          # Append-only event ledger
+├── state.json            # Derived state
+├── metrics.json          # Aggregated metrics
+├── artifacts/
+│   └── phase_N_gate.json # Copy of gate records
+└── phases/
+    └── phase_N/
+        ├── start.json    # Phase start metadata
+        ├── gate.json     # Gate record
+        └── events.jsonl  # Phase-filtered events</code></pre>
+<hr>
+<h2 id="hooks">Hooks</h2>
+<p>Sessions integrate with hooks installed by <code>keel init</code>:</p>
+<table>
+<thead><tr>
+<th>Hook</th>
+<th>File</th>
+<th>Purpose</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Pre-tool</td>
+<td><code>.agent/hooks/pre-tool</code></td>
+<td>Policy evaluation before tool calls</td>
+</tr>
+<tr>
+<td>Post-tool</td>
+<td><code>.agent/hooks/post-tool</code></td>
+<td>Event tracking after tool calls</td>
+</tr>
+<tr>
+<td>Stop</td>
+<td><code>.agent/hooks/stop</code></td>
+<td>Session end on agent exit</td>
+</tr>
+</tbody></table>
+<p>These hooks are registered in <code>.claude/settings.json</code> and <code>.codex/setup.sh</code> during <code>keel init</code>.</p>
+<hr>
+<h2 id="configuration">Configuration</h2>
+<p>Session tracking is configured in <code>.agent/keel/config.yaml</code>. See <a href="../configuration.html">Configuration</a> for all options.</p>
+<p>To disable tracking:</p>
+<pre><code class="language-bash">keel init --tracking off</code></pre>
+<p>Or edit <code>.agent/keel/config.yaml</code> and set <code>tracking.mode: &quot;off&quot;</code>.</p>
+
+</div>
+</main>
+</div>
+</body>
+</html>

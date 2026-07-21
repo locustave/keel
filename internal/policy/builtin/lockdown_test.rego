@@ -91,3 +91,33 @@ test_require_approval_mcp_tool_call if {
 	result := decision with input as {"action": "mcp.tool_call", "targets": [], "allowed_paths": []}
 	result.decision == "require_approval"
 }
+
+# Test: pr.create requires approval in lockdown
+test_require_approval_pr_create if {
+	result := decision with input as {"action": "pr.create", "targets": [], "allowed_paths": []}
+	result.decision == "require_approval"
+}
+
+# Test: pr.merge requires approval in lockdown
+test_require_approval_pr_merge if {
+	result := decision with input as {"action": "pr.merge", "targets": [], "allowed_paths": []}
+	result.decision == "require_approval"
+}
+
+# Test: deploy.trigger requires approval in lockdown
+test_require_approval_deploy_trigger if {
+	result := decision with input as {"action": "deploy.trigger", "targets": [], "allowed_paths": []}
+	result.decision == "require_approval"
+}
+
+# Test: make test is allowed in lockdown
+test_allow_make_test if {
+	result := decision with input as {"action": "shell.exec", "command": "make test", "targets": [], "allowed_paths": []}
+	result.decision == "allow"
+}
+
+# Test: make build is allowed in lockdown
+test_allow_make_build if {
+	result := decision with input as {"action": "shell.exec", "command": "make build", "targets": [], "allowed_paths": []}
+	result.decision == "allow"
+}

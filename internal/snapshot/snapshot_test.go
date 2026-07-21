@@ -155,6 +155,123 @@ func TestDiffWithDeletion(t *testing.T) {
 	}
 }
 
+func TestManifestPath(t *testing.T) {
+	result := ManifestPath("/repo", 3, "pre")
+	expected := filepath.Join("/repo", ".agent", "snapshots", "phase_3.pre.manifest.json")
+	if result != expected {
+		t.Errorf("got %s, want %s", result, expected)
+	}
+}
+
+func TestStashDir(t *testing.T) {
+	result := StashDir("/repo", 5)
+	expected := filepath.Join("/repo", ".agent", "snapshots", "stash_5")
+	if result != expected {
+		t.Errorf("got %s, want %s", result, expected)
+	}
+}
+
+func TestCleanStash(t *testing.T) {
+	repo := t.TempDir()
+	stash := StashDir(repo, 1)
+	os.MkdirAll(stash, 0o755)
+	writeFile(t, stash, "file.go", "content")
+
+	CleanStash(repo, 1)
+
+	if _, err := os.Stat(stash); !os.IsNotExist(err) {
+		t.Error("expected stash directory to be removed")
+	}
+}
+
+func TestCopyFile(t *testing.T) {
+	dir := t.TempDir()
+	src := filepath.Join(dir, "src.txt")
+	dst := filepath.Join(dir, "dst.txt")
+
+	os.WriteFile(src, []byte("hello world"), 0o644)
+	if err := copyFile(src, dst); err != nil {
+		t.Fatalf("copyFile: %v", err)
+	}
+
+	data, err := os.ReadFile(dst)
+	if err != nil {
+		t.Fatalf("read dst: %v", err)
+	}
+	if string(data) != "hello world" {
+		t.Errorf("content = %q, want 'hello world'", string(data))
+	}
+}
+
+func TestRestoreFile(t *testing.T) {
+	repo := t.TempDir()
+	stash := StashDir(repo, 2)
+	os.MkdirAll(stash, 0o755)
+	writeFile(t, stash, "internal/foo.go", "original content")
+
+	// Create the target with different content
+	writeFile(t, repo, "internal/foo.go", "modified content")
+
+	if err := RestoreFile(repo, 2, "internal/foo.go"); err != nil {
+		t.Fatalf("RestoreFile: %v", err)
+	}
+
+	data, _ := os.ReadFile(filepath.Join(repo, "internal", "foo.go"))
+	if string(data) != "original content" {
+		t.Errorf("content = %q, want 'original content'", string(data))
+	}
+}
+
+func TestDiffEmptyManifests(t *testing.T) {
+	pre := &Manifest{Files: map[string]string{}}
+	post := &Manifest{Files: map[string]string{}}
+
+	diff := Diff(pre, post)
+	if len(diff.Created) != 0 || len(diff.Modified) != 0 || len(diff.Deleted) != 0 {
+		t.Error("expected empty diff for empty manifests")
+	}
+}
+
+func TestCaptureSkipsLargeFiles(t *testing.T) {
+	repo := t.TempDir()
+	writeFile(t, repo, "small.txt", "hello")
+
+	// Create a file just over 10MB
+	largePath := filepath.Join(repo, "large.bin")
+	f, _ := os.Create(largePath)
+	f.Truncate(11 * 1024 * 1024)
+	f.Close()
+
+	m, err := Capture(repo, 1, "pre")
+	if err != nil {
+		t.Fatalf("Capture: %v", err)
+	}
+
+	if _, ok := m.Files["large.bin"]; ok {
+		t.Error("large file should be skipped")
+	}
+	if _, ok := m.Files["small.txt"]; !ok {
+		t.Error("small file should be included")
+	}
+}
+
+func TestIsSnapshotArtifact(t *testing.T) {
+	if !isSnapshotArtifact("phase_1.pre.manifest.json") {
+		t.Error("expected manifest to be snapshot artifact")
+	}
+	if isSnapshotArtifact("internal/model.go") {
+		t.Error("expected source file to not be snapshot artifact")
+	}
+}
+
+func TestReadMissingManifest(t *testing.T) {
+	repo := t.TempDir()
+	_, err := Read(repo, 99, "pre")
+	if err == nil {
+		t.Error("expected error for missing manifest")
+	}
+}
+
 func writeFile(t *testing.T, repo, rel, content string) {
 	t.Helper()
 	path := filepath.Join(repo, rel)

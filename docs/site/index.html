@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keel Documentation — Keel Documentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<button class="sidebar-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')" aria-label="Toggle navigation">&#9776;</button>
+<div class="docs-layout">
+<nav class="sidebar">
+<div class="sidebar-logo">
+<a href="index.html">
+<svg width="27" height="27" viewBox="0 0 32 32" fill="none" aria-hidden="true" style="display:block; flex-shrink:0;">
+  <circle cx="16" cy="16" r="13.4" stroke="#e9eef7" stroke-width="1.9"/>
+  <path d="M16 6.2 L21 17 L16 14.4 L11 17 Z" fill="#2f6dff"/>
+  <path d="M11.2 19 L16 25.8 L20.8 19 L16 21.4 Z" fill="#9fb2d6"/>
+</svg>
+<span class="logo-text"><span style="color:#2f6dff;">k</span>eel</span>
+<span class="logo-tag">docs</span>
+</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Getting Started</div>
+<a class="sidebar-link active" href="index.html">Overview</a>
+<a class="sidebar-link" href="getting-started.html">Getting Started</a>
+<a class="sidebar-link" href="how-keel-works.html">How Keel Works</a>
+<a class="sidebar-link" href="configuration.html">Configuration</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">CLI Reference</div>
+<a class="sidebar-link" href="cli/init.html">keel init</a>
+<a class="sidebar-link" href="cli/phase.html">keel phase</a>
+<a class="sidebar-link" href="cli/plan-phases.html">keel plan-phases</a>
+<a class="sidebar-link" href="cli/current-phase.html">keel current-phase</a>
+<a class="sidebar-link" href="cli/verify.html">keel verify</a>
+<a class="sidebar-link" href="cli/rollback.html">keel rollback</a>
+<a class="sidebar-link" href="cli/session.html">keel session</a>
+<a class="sidebar-link" href="cli/report.html">keel report</a>
+<a class="sidebar-link" href="cli/policy.html">keel policy</a>
+<a class="sidebar-link" href="cli/merge-feature.html">keel merge-feature</a>
+<a class="sidebar-link" href="cli/event.html">keel event</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Agent Commands</div>
+<a class="sidebar-link" href="agent-commands/keel-run.html">/keel-run</a>
+<a class="sidebar-link" href="agent-commands/new-feature.html">/new-feature</a>
+<a class="sidebar-link" href="agent-commands/approve-feature.html">/approve-feature</a>
+<a class="sidebar-link" href="agent-commands/rollback-phase.html">/rollback-phase</a>
+<a class="sidebar-link" href="agent-commands/keel-create.html">/keel-create</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Features</div>
+<a class="sidebar-link" href="features/phases.html">Phase System</a>
+<a class="sidebar-link" href="features/policy.html">Policy Enforcement</a>
+<a class="sidebar-link" href="features/sessions.html">Session Tracking</a>
+<a class="sidebar-link" href="features/snapshots.html">Snapshots & Rollback</a>
+<a class="sidebar-link" href="features/feature-workflow.html">Feature Workflow</a>
+<a class="sidebar-link" href="features/rules.html">Harness Rules</a>
+<a class="sidebar-link" href="features/audit.html">Audit Trail</a>
+<a class="sidebar-link" href="features/tech-stack.html">Tech Stack Detection</a>
+<a class="sidebar-link" href="features/verification.html">Verification</a>
+</div>
+
+</nav>
+<main class="content">
+<div class="content-inner">
+<div class="breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span>Overview</div>
+<h1 id="keel-documentation">Keel Documentation</h1>
+<p>Keel is a governance harness for AI coding agents. It wraps your AI agent in rules, phase files, gate records, and audit logs so that it builds your project one phase at a time with full accountability.</p>
+<p>Keel does not generate application code. It does not run your tests. It installs governance files into your project that your AI agent reads before touching any code. Those files tell the agent what phase it is working on, which files it can touch, what exit criteria it must meet, and where to record what it did.</p>
+<hr>
+<h2 id="quick-start">Quick Start</h2>
+<pre><code class="language-bash"># Install
+brew install locustave/keel/keel
+
+# Initialize a new project
+mkdir my-project &amp;&amp; cd my-project &amp;&amp; git init
+keel init
+
+# Run Phase 0 (planning) in your AI agent
+/keel-run 0
+
+# Build each subsequent phase
+/keel-run 1
+/keel-run 2</code></pre>
+<p>See the <a href="getting-started.html">Getting Started</a> guide for the full walkthrough.</p>
+<hr>
+<h2 id="documentation">Documentation</h2>
+<h3 id="core-concepts">Core Concepts</h3>
+<table>
+<thead><tr>
+<th>Guide</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><a href="getting-started.html">Getting Started</a></td>
+<td>End-to-end tutorial: empty folder to working project</td>
+</tr>
+<tr>
+<td><a href="how-keel-works.html">How Keel Works</a></td>
+<td>Architecture, lifecycle, and core concepts</td>
+</tr>
+<tr>
+<td><a href="configuration.html">Configuration</a></td>
+<td>All configuration files and options</td>
+</tr>
+</tbody></table>
+<h3 id="cli-reference">CLI Reference</h3>
+<table>
+<thead><tr>
+<th>Guide</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><a href="cli/init.html">keel init</a></td>
+<td>Bootstrap a project with governance harness</td>
+</tr>
+<tr>
+<td><a href="cli/phase.html">keel phase</a></td>
+<td>Phase lifecycle: start, complete, failed, close</td>
+</tr>
+<tr>
+<td><a href="cli/plan-phases.html">keel plan-phases</a></td>
+<td>Generate build manifest and phase files</td>
+</tr>
+<tr>
+<td><a href="cli/current-phase.html">keel current-phase</a></td>
+<td>Report current phase state</td>
+</tr>
+<tr>
+<td><a href="cli/verify.html">keel verify</a></td>
+<td>Verify harness consistency</td>
+</tr>
+<tr>
+<td><a href="cli/rollback.html">keel rollback</a></td>
+<td>Roll back phases and downstream work</td>
+</tr>
+<tr>
+<td><a href="cli/session.html">keel session</a></td>
+<td>Session lifecycle and tracking</td>
+</tr>
+<tr>
+<td><a href="cli/report.html">keel report</a></td>
+<td>Generate reports from session data</td>
+</tr>
+<tr>
+<td><a href="cli/policy.html">keel policy</a></td>
+<td>OPA/Rego policy enforcement</td>
+</tr>
+<tr>
+<td><a href="cli/merge-feature.html">keel merge-feature</a></td>
+<td>Merge feature phases into project manifest</td>
+</tr>
+<tr>
+<td><a href="cli/event.html">keel event</a></td>
+<td>Append events to the session ledger</td>
+</tr>
+</tbody></table>
+<h3 id="agent-commands">Agent Commands</h3>
+<table>
+<thead><tr>
+<th>Guide</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><a href="agent-commands/keel-run.html">/keel-run</a></td>
+<td>Execute a build phase under governance</td>
+</tr>
+<tr>
+<td><a href="agent-commands/new-feature.html">/new-feature</a></td>
+<td>Draft a feature workspace</td>
+</tr>
+<tr>
+<td><a href="agent-commands/approve-feature.html">/approve-feature</a></td>
+<td>Merge an approved feature into the build plan</td>
+</tr>
+<tr>
+<td><a href="agent-commands/rollback-phase.html">/rollback-phase</a></td>
+<td>Interactively roll back a phase</td>
+</tr>
+<tr>
+<td><a href="agent-commands/keel-create.html">/keel-create</a></td>
+<td>Generate harness from PRD/TDD (Phase 0)</td>
+</tr>
+</tbody></table>
+<h3 id="features">Features</h3>
+<table>
+<thead><tr>
+<th>Guide</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><a href="features/phases.html">Phase System</a></td>
+<td>How phases, gates, and the build manifest work</td>
+</tr>
+<tr>
+<td><a href="features/policy.html">Policy Enforcement</a></td>
+<td>OPA/Rego policy engine and built-in bundles</td>
+</tr>
+<tr>
+<td><a href="features/sessions.html">Session Tracking</a></td>
+<td>Session lifecycle, events, and reporting</td>
+</tr>
+<tr>
+<td><a href="features/snapshots.html">Snapshots and Rollback</a></td>
+<td>Pre-phase snapshots, rollback DAGs, and undo</td>
+</tr>
+<tr>
+<td><a href="features/feature-workflow.html">Feature Workflow</a></td>
+<td>Draft, review, approve, and build features</td>
+</tr>
+<tr>
+<td><a href="features/rules.html">Harness Rules</a></td>
+<td>Governance rules the agent follows</td>
+</tr>
+<tr>
+<td><a href="features/audit.html">Audit Trail</a></td>
+<td>Audit logs, build ledgers, and event streams</td>
+</tr>
+<tr>
+<td><a href="features/tech-stack.html">Tech Stack Detection</a></td>
+<td>Automatic detection and confirmation</td>
+</tr>
+<tr>
+<td><a href="features/verification.html">Verification</a></td>
+<td>Harness consistency checks</td>
+</tr>
+</tbody></table>
+
+</div>
+</main>
+</div>
+</body>
+</html>

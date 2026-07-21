@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>keel session — Keel Documentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<button class="sidebar-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')" aria-label="Toggle navigation">&#9776;</button>
+<div class="docs-layout">
+<nav class="sidebar">
+<div class="sidebar-logo">
+<a href="../index.html">
+<svg width="27" height="27" viewBox="0 0 32 32" fill="none" aria-hidden="true" style="display:block; flex-shrink:0;">
+  <circle cx="16" cy="16" r="13.4" stroke="#e9eef7" stroke-width="1.9"/>
+  <path d="M16 6.2 L21 17 L16 14.4 L11 17 Z" fill="#2f6dff"/>
+  <path d="M11.2 19 L16 25.8 L20.8 19 L16 21.4 Z" fill="#9fb2d6"/>
+</svg>
+<span class="logo-text"><span style="color:#2f6dff;">k</span>eel</span>
+<span class="logo-tag">docs</span>
+</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Getting Started</div>
+<a class="sidebar-link" href="../index.html">Overview</a>
+<a class="sidebar-link" href="../getting-started.html">Getting Started</a>
+<a class="sidebar-link" href="../how-keel-works.html">How Keel Works</a>
+<a class="sidebar-link" href="../configuration.html">Configuration</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">CLI Reference</div>
+<a class="sidebar-link" href="../cli/init.html">keel init</a>
+<a class="sidebar-link" href="../cli/phase.html">keel phase</a>
+<a class="sidebar-link" href="../cli/plan-phases.html">keel plan-phases</a>
+<a class="sidebar-link" href="../cli/current-phase.html">keel current-phase</a>
+<a class="sidebar-link" href="../cli/verify.html">keel verify</a>
+<a class="sidebar-link" href="../cli/rollback.html">keel rollback</a>
+<a class="sidebar-link active" href="../cli/session.html">keel session</a>
+<a class="sidebar-link" href="../cli/report.html">keel report</a>
+<a class="sidebar-link" href="../cli/policy.html">keel policy</a>
+<a class="sidebar-link" href="../cli/merge-feature.html">keel merge-feature</a>
+<a class="sidebar-link" href="../cli/event.html">keel event</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Agent Commands</div>
+<a class="sidebar-link" href="../agent-commands/keel-run.html">/keel-run</a>
+<a class="sidebar-link" href="../agent-commands/new-feature.html">/new-feature</a>
+<a class="sidebar-link" href="../agent-commands/approve-feature.html">/approve-feature</a>
+<a class="sidebar-link" href="../agent-commands/rollback-phase.html">/rollback-phase</a>
+<a class="sidebar-link" href="../agent-commands/keel-create.html">/keel-create</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Features</div>
+<a class="sidebar-link" href="../features/phases.html">Phase System</a>
+<a class="sidebar-link" href="../features/policy.html">Policy Enforcement</a>
+<a class="sidebar-link" href="../features/sessions.html">Session Tracking</a>
+<a class="sidebar-link" href="../features/snapshots.html">Snapshots & Rollback</a>
+<a class="sidebar-link" href="../features/feature-workflow.html">Feature Workflow</a>
+<a class="sidebar-link" href="../features/rules.html">Harness Rules</a>
+<a class="sidebar-link" href="../features/audit.html">Audit Trail</a>
+<a class="sidebar-link" href="../features/tech-stack.html">Tech Stack Detection</a>
+<a class="sidebar-link" href="../features/verification.html">Verification</a>
+</div>
+
+</nav>
+<main class="content">
+<div class="content-inner">
+<div class="breadcrumb"><a href="../index.html">Docs</a><span class="sep">/</span><a href="../cli/init.html">CLI Reference</a><span class="sep">/</span>keel session</div>
+<h1 id="keel-session">keel session</h1>
+<p>Manage keel sessions.</p>
+<hr>
+<h2 id="usage">Usage</h2>
+<pre><code class="language-bash">keel session &lt;subcommand&gt; [flags]</code></pre>
+<h2 id="subcommands">Subcommands</h2>
+<h3 id="keel-session-start">keel session start</h3>
+<pre><code class="language-bash">keel session start [--repo .] \
+  [--name &quot;Your Name&quot;] \
+  [--email &quot;you@example.com&quot;] \
+  [--implementer claude-code] \
+  [--implementer-type agent]</code></pre>
+<p>Start a new tracking session.</p>
+<p><strong>Flags:</strong></p>
+<table>
+<thead><tr>
+<th>Flag</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>--repo</code></td>
+<td>string</td>
+<td><code>.</code></td>
+<td>Path to repository root</td>
+</tr>
+<tr>
+<td><code>--name</code></td>
+<td>string</td>
+<td>auto-detected</td>
+<td>Identity name</td>
+</tr>
+<tr>
+<td><code>--email</code></td>
+<td>string</td>
+<td>auto-detected</td>
+<td>Identity email</td>
+</tr>
+<tr>
+<td><code>--implementer</code></td>
+<td>string</td>
+<td></td>
+<td>Implementer name (e.g., <code>claude-code</code>)</td>
+</tr>
+<tr>
+<td><code>--implementer-type</code></td>
+<td>string</td>
+<td><code>agent</code></td>
+<td>Type: <code>agent</code>, <code>human</code>, or <code>automation</code></td>
+</tr>
+</tbody></table>
+<p>Creates <code>.agent/sessions/&lt;id&gt;/</code> with session.json, events.jsonl, state.json, metrics.json.</p>
+<p>Identity is auto-detected from git config if not provided.</p>
+<hr>
+<h3 id="keel-session-current">keel session current</h3>
+<pre><code class="language-bash">keel session current [--repo .]</code></pre>
+<p>Print the active session ID.</p>
+<hr>
+<h3 id="keel-session-list">keel session list</h3>
+<pre><code class="language-bash">keel session list [--repo .]</code></pre>
+<p>List all sessions (newest first). Active session marked with <code>*</code>.</p>
+<hr>
+<h3 id="keel-session-end">keel session end</h3>
+<pre><code class="language-bash">keel session end [session-id] [--repo .]</code></pre>
+<p>End the active session (or a specific session by ID). Marks the session as completed and writes the end timestamp.</p>
+<p><strong>Arguments:</strong> Session ID (optional — ends active session if omitted)</p>
+<hr>
+<h2 id="examples">Examples</h2>
+<pre><code class="language-bash"># Start a new session
+keel session start --implementer claude-code
+
+# Check active session
+keel session current
+
+# List all sessions
+keel session list
+
+# End the active session
+keel session end</code></pre>
+<p>See <a href="../features/sessions.html">Session Tracking</a> for more details.</p>
+
+</div>
+</main>
+</div>
+</body>
+</html>

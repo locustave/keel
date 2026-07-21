@@ -16,3 +16,9 @@ dist/
 
 # User-local settings
 .claude/settings.local.json
+
+# Test artifacts
+node_modules/
+package.json
+package-lock.json
+ignore.md

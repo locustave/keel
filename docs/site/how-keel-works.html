@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Keel Works — Keel Documentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<button class="sidebar-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')" aria-label="Toggle navigation">&#9776;</button>
+<div class="docs-layout">
+<nav class="sidebar">
+<div class="sidebar-logo">
+<a href="index.html">
+<svg width="27" height="27" viewBox="0 0 32 32" fill="none" aria-hidden="true" style="display:block; flex-shrink:0;">
+  <circle cx="16" cy="16" r="13.4" stroke="#e9eef7" stroke-width="1.9"/>
+  <path d="M16 6.2 L21 17 L16 14.4 L11 17 Z" fill="#2f6dff"/>
+  <path d="M11.2 19 L16 25.8 L20.8 19 L16 21.4 Z" fill="#9fb2d6"/>
+</svg>
+<span class="logo-text"><span style="color:#2f6dff;">k</span>eel</span>
+<span class="logo-tag">docs</span>
+</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Getting Started</div>
+<a class="sidebar-link" href="index.html">Overview</a>
+<a class="sidebar-link" href="getting-started.html">Getting Started</a>
+<a class="sidebar-link active" href="how-keel-works.html">How Keel Works</a>
+<a class="sidebar-link" href="configuration.html">Configuration</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">CLI Reference</div>
+<a class="sidebar-link" href="cli/init.html">keel init</a>
+<a class="sidebar-link" href="cli/phase.html">keel phase</a>
+<a class="sidebar-link" href="cli/plan-phases.html">keel plan-phases</a>
+<a class="sidebar-link" href="cli/current-phase.html">keel current-phase</a>
+<a class="sidebar-link" href="cli/verify.html">keel verify</a>
+<a class="sidebar-link" href="cli/rollback.html">keel rollback</a>
+<a class="sidebar-link" href="cli/session.html">keel session</a>
+<a class="sidebar-link" href="cli/report.html">keel report</a>
+<a class="sidebar-link" href="cli/policy.html">keel policy</a>
+<a class="sidebar-link" href="cli/merge-feature.html">keel merge-feature</a>
+<a class="sidebar-link" href="cli/event.html">keel event</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Agent Commands</div>
+<a class="sidebar-link" href="agent-commands/keel-run.html">/keel-run</a>
+<a class="sidebar-link" href="agent-commands/new-feature.html">/new-feature</a>
+<a class="sidebar-link" href="agent-commands/approve-feature.html">/approve-feature</a>
+<a class="sidebar-link" href="agent-commands/rollback-phase.html">/rollback-phase</a>
+<a class="sidebar-link" href="agent-commands/keel-create.html">/keel-create</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Features</div>
+<a class="sidebar-link" href="features/phases.html">Phase System</a>
+<a class="sidebar-link" href="features/policy.html">Policy Enforcement</a>
+<a class="sidebar-link" href="features/sessions.html">Session Tracking</a>
+<a class="sidebar-link" href="features/snapshots.html">Snapshots & Rollback</a>
+<a class="sidebar-link" href="features/feature-workflow.html">Feature Workflow</a>
+<a class="sidebar-link" href="features/rules.html">Harness Rules</a>
+<a class="sidebar-link" href="features/audit.html">Audit Trail</a>
+<a class="sidebar-link" href="features/tech-stack.html">Tech Stack Detection</a>
+<a class="sidebar-link" href="features/verification.html">Verification</a>
+</div>
+
+</nav>
+<main class="content">
+<div class="content-inner">
+<div class="breadcrumb"><a href="index.html">Docs</a><span class="sep">/</span>How Keel Works</div>
+<h1 id="how-keel-works">How Keel Works</h1>
+<p>Keel governs AI coding agents through a combination of markdown instructions, CLI commands, and structured artifacts. This page explains the architecture and how the pieces fit together.</p>
+<hr>
+<h2 id="core-principle">Core Principle</h2>
+<p>Without keel, an AI agent sees your entire project as one task. It makes decisions about scope, ordering, and file boundaries on the fly with no record and no constraints.</p>
+<p>With keel, the agent sees one phase at a time. Each phase has defined scope, defined boundaries, defined verification, defined records, and defined undo. The agent does all the work. Keel keeps it in lane.</p>
+<hr>
+<h2 id="architecture">Architecture</h2>
+<p>Keel has three layers:</p>
+<h3 id="1-the-cli-keel">1. The CLI (<code>keel</code>)</h3>
+<p>A Go binary that manages structured artifacts. It does not read or write application code. It manages:</p>
+<ul>
+<li>Phase gates (<code>.agent/phase_gates/</code>)</li>
+<li>Snapshots and rollback DAGs (<code>.agent/snapshots/</code>)</li>
+<li>Sessions and events (<code>.agent/sessions/</code>)</li>
+<li>Build manifests (<code>BUILD_MANIFEST.yaml</code>)</li>
+<li>Policy evaluation (OPA/Rego)</li>
+<li>Audit logs and build ledgers</li>
+</ul>
+<h3 id="2-the-harness-keel">2. The Harness (<code>keel/</code>)</h3>
+<p>A set of markdown files installed into your project that your AI agent reads. These include:</p>
+<ul>
+<li><strong>Rules</strong> (<code>keel/rules/</code>) — Governance constraints the agent must follow</li>
+<li><strong>Commands</strong> (<code>keel/commands/</code>) — Canonical instructions for slash commands like <code>/keel-run</code></li>
+<li><strong>Skills</strong> (<code>keel/skills.md</code>) — Phase 0 operational procedures</li>
+</ul>
+<p>The agent reads these files before modifying any code. They are the agent's instructions.</p>
+<h3 id="3-the-agent-interface-claude-commands-codex-commands">3. The Agent Interface (<code>.claude/commands/</code>, <code>.codex/commands/</code>)</h3>
+<p>Thin adapter files that map slash commands (e.g., <code>/keel-run 1</code>) to the canonical command instructions in <code>keel/commands/</code>. This lets the same commands work in Claude Code, Codex, and any other agent that reads markdown command files.</p>
+<hr>
+<h2 id="the-phase-lifecycle">The Phase Lifecycle</h2>
+<p>Every phase goes through this lifecycle:</p>
+<pre><code>┌─────────┐     ┌──────────┐     ┌──────────┐     ┌─────────┐
+│  START   │────▶│ EXECUTE  │────▶│  VERIFY  │────▶│  CLOSE  │
+│          │     │          │     │          │     │         │
+│ snapshot │     │ tasks    │     │ exit     │     │ gate    │
+│ pre-SHA  │     │ tests    │     │ criteria │     │ ledger  │
+│ runbook  │     │ code     │     │ commands │     │ audit   │
+└─────────┘     └──────────┘     └──────────┘     │ rollback│
+                                       │          └─────────┘
+                                       │ fail
+                                       ▼
+                                 ┌──────────┐
+                                 │  FAILED  │
+                                 │          │
+                                 │ failed   │
+                                 │ gate     │
+                                 └──────────┘</code></pre>
+<h3 id="start-keel-phase-start-n">Start (<code>keel phase start N</code>)</h3>
+<ul>
+<li>Captures a pre-phase file manifest (list of all files and their checksums)</li>
+<li>Saves the current git SHA</li>
+<li>Generates an operational runbook from the phase definition</li>
+<li>Emits a <code>phase_started</code> session event</li>
+</ul>
+<h3 id="execute-agent-runs-tasks">Execute (agent runs tasks)</h3>
+<p>The agent reads <code>docs/phases/phase_N.md</code> and implements each task using a test-first workflow:</p>
+<ol>
+<li>Write failing test</li>
+<li>Confirm test fails</li>
+<li>Implement minimum code to pass</li>
+<li>Confirm test passes</li>
+<li>Move to next task</li>
+</ol>
+<p>The agent can only modify files listed in the phase's <strong>Allowed Paths</strong>. It must not touch files in the <strong>Blocked Paths</strong>.</p>
+<h3 id="verify-agent-checks-exit-criteria">Verify (agent checks exit criteria)</h3>
+<p>The agent runs every exit criterion command and confirms the expected output. If any criterion fails, the phase is marked as failed.</p>
+<h3 id="close-keel-phase-close-n">Close (<code>keel phase close N</code>)</h3>
+<p>This is the critical step. A single command writes all required artifacts:</p>
+<ul>
+<li><strong>Gate record</strong> — <code>.agent/phase_gates/phase_N.gate.json</code> with status, files changed, exit criteria results, git SHAs</li>
+<li><strong>Rollback DAG</strong> — <code>.agent/snapshots/phase_N.rollback.json</code> with enough information to undo the phase</li>
+<li><strong>Build ledger</strong> — <code>docs/build-ledger/phase_N_build.md</code> with human-readable summary</li>
+<li><strong>Audit log</strong> — <code>docs/audit/phase_N.log</code> with timestamped actions</li>
+<li><strong>Audit event</strong> — appended to <code>.agent/audit.jsonl</code></li>
+<li><strong>Run log</strong> — appended to <code>.agent/run_log.jsonl</code></li>
+<li><strong>Session event</strong> — <code>phase_completed</code> event with metadata</li>
+<li><strong>Selective stash</strong> — only modified files are stashed from git history (not the entire repo)</li>
+</ul>
+<p>If all manifest phases are complete, the session auto-closes.</p>
+<h3 id="failed-keel-phase-failed-n">Failed (<code>keel phase failed N</code>)</h3>
+<p>If exit criteria fail, the agent runs <code>keel phase failed N</code> instead. This writes a failed gate record and emits a <code>phase_failed</code> session event. The phase can be retried.</p>
+<hr>
+<h2 id="enforcement-model">Enforcement Model</h2>
+<p>Keel uses two types of enforcement:</p>
+<h3 id="enforced-cli">Enforced (CLI)</h3>
+<p>CLI commands produce structured artifacts that are machine-verifiable. If <code>keel phase close</code> is not run, no gate file exists, and <code>keel current-phase</code> / <code>keel verify</code> will flag the gap. These are hard constraints.</p>
+<table>
+<thead><tr>
+<th>Feature</th>
+<th>Mechanism</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Gate files</td>
+<td>Written by <code>keel phase close</code> — no gate, no record</td>
+</tr>
+<tr>
+<td>Rollback DAGs</td>
+<td>Written by <code>keel phase close</code> — no DAG, no undo</td>
+</tr>
+<tr>
+<td>Audit events</td>
+<td>Appended by CLI commands — append-only, cannot be deleted</td>
+</tr>
+<tr>
+<td>Policy evaluation</td>
+<td>Evaluated by pre-tool hook — blocks tool execution on deny</td>
+</tr>
+<tr>
+<td>Session tracking</td>
+<td>Managed by CLI — events are append-only</td>
+</tr>
+<tr>
+<td>Manifest contiguity</td>
+<td>Verified by <code>keel verify</code> — phases must be 0..N</td>
+</tr>
+</tbody></table>
+<h3 id="advisory-agent-instructions">Advisory (Agent Instructions)</h3>
+<p>Markdown rules and commands are read by the agent but not enforced by the CLI. The agent follows them because the instructions say to, but there is no runtime block if skipped. Detection mechanisms flag when advisory rules are not followed.</p>
+<table>
+<thead><tr>
+<th>Feature</th>
+<th>Mechanism</th>
+<th>Detection</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Allowed/blocked paths</td>
+<td>Phase file instructions</td>
+<td><code>keel verify</code> checks for overlap</td>
+</tr>
+<tr>
+<td>Stale plan detection</td>
+<td>Rule in <code>keel/rules/stale-plan.md</code></td>
+<td>Agent checks before executing</td>
+</tr>
+<tr>
+<td>Scope expansion</td>
+<td>Phase file instructions</td>
+<td>Agent self-reports</td>
+</tr>
+<tr>
+<td>Test-first workflow</td>
+<td><code>keel/commands/keel-run.md</code> instructions</td>
+<td>Visible in build ledger</td>
+</tr>
+<tr>
+<td>PRD/TDD immutability</td>
+<td>Rule prohibiting changes</td>
+<td>Visible in git diff</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="file-hierarchy">File Hierarchy</h2>
+<pre><code>project-root/
+│
+├── agent-rules.md           # Repo constitution — read first by every agent
+├── BUILD_MANIFEST.yaml      # Ordered phase plan
+│
+├── docs/
+│   ├── PRD.md               # Product requirements (human-authored)
+│   ├── TDD.md               # Technical design (generated in Phase 0)
+│   ├── phases/              # One file per phase
+│   ├── audit/               # Human-readable audit logs
+│   ├── build-ledger/        # Human-readable build records
+│   ├── decisions/           # Architecture Decision Records
+│   └── features/            # Feature workspaces
+│
+├── keel/                    # Governance harness (agent reads these)
+│   ├── commands/            # Slash command definitions
+│   ├── rules/               # Governance rules
+│   ├── hooks/               # Preflight scripts
+│   └── scripts/             # Verification scripts
+│
+├── .agent/                  # Machine-managed state
+│   ├── phase_gates/         # Gate records (JSON)
+│   ├── snapshots/           # Manifests, rollback DAGs, stash
+│   ├── sessions/            # Session data and events
+│   ├── runbooks/            # Generated operational runbooks
+│   ├── hooks/               # Runtime hooks (policy, events)
+│   ├── audit.jsonl          # Append-only audit log
+│   └── run_log.jsonl        # Append-only run log
+│
+├── .keel/                   # Policy configuration
+│   ├── config.yaml          # Bundle selection and settings
+│   └── policies/            # Custom Rego policies
+│
+├── .claude/commands/        # Claude Code adapters
+└── .codex/commands/         # Codex adapters</code></pre>
+<hr>
+<h2 id="how-the-agent-reads-keel">How the Agent Reads Keel</h2>
+<p>When you type <code>/keel-run 2</code>, the following happens:</p>
+<ol>
+<li><strong>Claude Code</strong> (or Codex) reads <code>.claude/commands/keel-run.md</code></li>
+<li>That file says: "Read and execute <code>keel/commands/keel-run.md</code>"</li>
+<li>The agent reads the canonical command, which says:</li>
+</ol>
+<ul>
+<li>Read <code>agent-rules.md</code></li>
+<li>Read <code>BUILD_MANIFEST.yaml</code></li>
+<li>Read all files under <code>keel/rules/*</code></li>
+<li>Read <code>docs/phases/phase_2.md</code></li>
+</ul>
+<ol>
+<li>The agent now knows: its scope, its constraints, its tasks, its exit criteria</li>
+<li>The agent implements the phase</li>
+<li>The agent runs <code>keel phase close 2</code> to write all artifacts</li>
+</ol>
+<p>The agent is not calling an API. It is reading markdown files that contain instructions. Keel's power comes from the structure of those instructions, not from runtime enforcement (except for policy evaluation, which uses a pre-tool hook).</p>
+
+</div>
+</main>
+</div>
+</body>
+</html>

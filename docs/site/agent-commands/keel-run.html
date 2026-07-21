@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>/keel-run — Keel Documentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<button class="sidebar-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')" aria-label="Toggle navigation">&#9776;</button>
+<div class="docs-layout">
+<nav class="sidebar">
+<div class="sidebar-logo">
+<a href="../index.html">
+<svg width="27" height="27" viewBox="0 0 32 32" fill="none" aria-hidden="true" style="display:block; flex-shrink:0;">
+  <circle cx="16" cy="16" r="13.4" stroke="#e9eef7" stroke-width="1.9"/>
+  <path d="M16 6.2 L21 17 L16 14.4 L11 17 Z" fill="#2f6dff"/>
+  <path d="M11.2 19 L16 25.8 L20.8 19 L16 21.4 Z" fill="#9fb2d6"/>
+</svg>
+<span class="logo-text"><span style="color:#2f6dff;">k</span>eel</span>
+<span class="logo-tag">docs</span>
+</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Getting Started</div>
+<a class="sidebar-link" href="../index.html">Overview</a>
+<a class="sidebar-link" href="../getting-started.html">Getting Started</a>
+<a class="sidebar-link" href="../how-keel-works.html">How Keel Works</a>
+<a class="sidebar-link" href="../configuration.html">Configuration</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">CLI Reference</div>
+<a class="sidebar-link" href="../cli/init.html">keel init</a>
+<a class="sidebar-link" href="../cli/phase.html">keel phase</a>
+<a class="sidebar-link" href="../cli/plan-phases.html">keel plan-phases</a>
+<a class="sidebar-link" href="../cli/current-phase.html">keel current-phase</a>
+<a class="sidebar-link" href="../cli/verify.html">keel verify</a>
+<a class="sidebar-link" href="../cli/rollback.html">keel rollback</a>
+<a class="sidebar-link" href="../cli/session.html">keel session</a>
+<a class="sidebar-link" href="../cli/report.html">keel report</a>
+<a class="sidebar-link" href="../cli/policy.html">keel policy</a>
+<a class="sidebar-link" href="../cli/merge-feature.html">keel merge-feature</a>
+<a class="sidebar-link" href="../cli/event.html">keel event</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Agent Commands</div>
+<a class="sidebar-link active" href="../agent-commands/keel-run.html">/keel-run</a>
+<a class="sidebar-link" href="../agent-commands/new-feature.html">/new-feature</a>
+<a class="sidebar-link" href="../agent-commands/approve-feature.html">/approve-feature</a>
+<a class="sidebar-link" href="../agent-commands/rollback-phase.html">/rollback-phase</a>
+<a class="sidebar-link" href="../agent-commands/keel-create.html">/keel-create</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Features</div>
+<a class="sidebar-link" href="../features/phases.html">Phase System</a>
+<a class="sidebar-link" href="../features/policy.html">Policy Enforcement</a>
+<a class="sidebar-link" href="../features/sessions.html">Session Tracking</a>
+<a class="sidebar-link" href="../features/snapshots.html">Snapshots & Rollback</a>
+<a class="sidebar-link" href="../features/feature-workflow.html">Feature Workflow</a>
+<a class="sidebar-link" href="../features/rules.html">Harness Rules</a>
+<a class="sidebar-link" href="../features/audit.html">Audit Trail</a>
+<a class="sidebar-link" href="../features/tech-stack.html">Tech Stack Detection</a>
+<a class="sidebar-link" href="../features/verification.html">Verification</a>
+</div>
+
+</nav>
+<main class="content">
+<div class="content-inner">
+<div class="breadcrumb"><a href="../index.html">Docs</a><span class="sep">/</span><a href="../agent-commands/keel-run.html">Agent Commands</a><span class="sep">/</span>/keel-run</div>
+<h1 id="keel-run">/keel-run</h1>
+<p>Execute a single build phase under governance.</p>
+<hr>
+<h2 id="usage">Usage</h2>
+<p>In your AI agent (Claude Code, Codex, etc.):</p>
+<pre><code>/keel-run &lt;N&gt;</code></pre>
+<p><strong>Examples:</strong></p>
+<pre><code>/keel-run 0    ← Phase 0: planning
+/keel-run 1    ← Phase 1: first product phase
+/keel-run 2    ← Phase 2: second product phase</code></pre>
+<p>If no phase number is provided, the agent stops and asks for one. It does not default to Phase 1.</p>
+<hr>
+<h2 id="what-the-agent-does">What the Agent Does</h2>
+<h3 id="1-read">1. Read</h3>
+<p>The agent reads these files in order:</p>
+<ol>
+<li><code>agent-rules.md</code> — repo constitution and tech stack</li>
+<li><code>keel/README.md</code> — harness reference</li>
+<li><code>BUILD_MANIFEST.yaml</code> — full build plan</li>
+<li>All files under <code>keel/rules/*</code> — governance rules</li>
+<li><code>docs/phases/phase_N.md</code> — the specific phase to execute</li>
+</ol>
+<h3 id="2-validate">2. Validate</h3>
+<p>Before writing any code:</p>
+<ul>
+<li>Phase number exists in <code>BUILD_MANIFEST.yaml</code></li>
+<li><code>docs/phases/phase_N.md</code> exists</li>
+<li>Phase file matches the manifest (not stale)</li>
+<li>Phase is not blocked</li>
+<li>No unresolved production blockers</li>
+</ul>
+<p>If validation fails, the agent stops and reports the issue.</p>
+<h3 id="3-start-phase">3. Start Phase</h3>
+<pre><code class="language-bash">keel phase start &lt;N&gt;</code></pre>
+<h3 id="4-execute-tasks">4. Execute Tasks</h3>
+<p>For each task in the phase file:</p>
+<ol>
+<li>Write the failing test</li>
+<li>Confirm the test fails</li>
+<li>Implement the minimum code to pass</li>
+<li>Confirm the test passes</li>
+<li>Run phase verification commands</li>
+<li>Refactor only if tests stay green</li>
+</ol>
+<p>The agent only modifies files listed in the phase's <strong>Allowed Paths</strong>. It must not touch <strong>Blocked Paths</strong>.</p>
+<h3 id="5-verify-exit-criteria">5. Verify Exit Criteria</h3>
+<p>Every exit criterion from the phase file is run as a command. Each must produce the expected output.</p>
+<h3 id="6-close-phase">6. Close Phase</h3>
+<pre><code class="language-bash">keel phase close &lt;N&gt; \
+  --agent claude \
+  --model &lt;MODEL&gt; \
+  --summary &quot;&lt;what was built&gt;&quot; \
+  --criteria-json &#x27;[{&quot;criterion&quot;:&quot;...&quot;,&quot;passed&quot;:true}]&#x27;</code></pre>
+<p><strong>The agent must run <code>keel phase close</code> before writing the final report.</strong> This is the most critical step — without it, no gate file, no rollback DAG, no audit trail.</p>
+<h3 id="7-final-report">7. Final Report</h3>
+<p>After the close command succeeds, the agent prints:</p>
+<pre><code>Run Phase Report
+
+Requested phase: Phase N
+Phase file: docs/phases/phase_N.md
+
+Files changed:
+- ...
+
+Tests added or updated:
+- ...
+
+Commands run:
+- ...
+
+Test results:
+- ...
+
+Exit criteria:
+- ...
+
+Phase complete: yes</code></pre>
+<hr>
+<h2 id="stop-conditions">Stop Conditions</h2>
+<p>The agent stops immediately if:</p>
+<ul>
+<li>No phase number was provided</li>
+<li>The phase does not exist in the manifest</li>
+<li>The phase file is missing or stale</li>
+<li>The phase is blocked</li>
+<li>A required change touches blocked paths</li>
+<li>Tests fail for unrelated reasons</li>
+<li>The phase requires scope expansion</li>
+<li>Policy enforcement denies a required action</li>
+</ul>
+<p>When stopped, the agent reports what happened and what decision is needed.</p>
+<hr>
+<h2 id="scope-expansion">Scope Expansion</h2>
+<p>If the agent needs to modify a file outside the allowed paths, it stops and reports:</p>
+<pre><code>Scope expansion required.
+
+Requested phase: Phase 2
+Required path: internal/auth/middleware.go
+Reason: redirect handler needs authentication check
+
+Recommended action:
+Update BUILD_MANIFEST.yaml or the phase build file,
+then run keel plan-phases --confirm to regenerate.</code></pre>
+<p>The agent does not modify files outside its scope. It reports the need and waits for the human to decide.</p>
+<hr>
+<h2 id="rules-the-agent-follows">Rules the Agent Follows</h2>
+<p>During <code>/keel-run</code>, the agent reads and follows all rules under <code>keel/rules/</code>:</p>
+<ul>
+<li><strong>Phase state</strong> — confirm prior phases are complete</li>
+<li><strong>Allowed/blocked paths</strong> — stay within scope</li>
+<li><strong>Gates</strong> — write valid gate records</li>
+<li><strong>Audit</strong> — produce all required audit artifacts</li>
+<li><strong>Stale plan</strong> — verify phase file is current</li>
+<li><strong>Drift</strong> — create checkpoints if Drift is available</li>
+<li><strong>Retry/rollback</strong> — handle failures correctly</li>
+</ul>
+<hr>
+<h2 id="immutable-files">Immutable Files</h2>
+<p>The agent must not modify during a product phase:</p>
+<ul>
+<li><code>docs/PRD.md</code></li>
+<li><code>docs/TDD.md</code></li>
+<li><code>BUILD_MANIFEST.yaml</code></li>
+<li><code>docs/phases/*.md</code> (including other phase files)</li>
+<li><code>keel/</code> directory</li>
+<li><code>HARNESS_EXECUTION_PLAN.yaml</code> (retired — do not read or update)</li>
+</ul>
+
+</div>
+</main>
+</div>
+</body>
+</html>

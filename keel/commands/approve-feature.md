@@ -43,6 +43,52 @@ Before proceeding to the merge, scan `docs/features/{slug}/TDD.md` and `docs/fea
 
 ---
 
+## Review Summary
+
+After reading all feature files, output a structured summary so the human can review before approving:
+
+```text
+Feature Approval Review: {Feature Name}
+
+Problem   : {1-line problem statement from feature PRD}
+Goals     : - {Goal 1}
+            - {Goal 2}
+Non-Goals : - {Non-goal 1}
+Approach  : {1-line design summary from feature TDD}
+
+Components affected : {list from TDD, or "none"}
+New components      : {list from TDD, or "none"}
+New dependencies    : {list from TDD, or "none"}
+Blockers            : {list from TDD, or "none"}
+
+Phase Breakdown:
+  Feature phase 1 → project phase {N}: {name} — {goal}
+    Tasks ({count}): {task 1}, {task 2}, ...
+    Exit criteria ({count}): {criterion 1}, {criterion 2}, ...
+  Feature phase 2 → project phase {N+1}: {name} — {goal}
+    Tasks ({count}): {task 1}, {task 2}, ...
+    Exit criteria ({count}): {criterion 1}, {criterion 2}, ...
+  ...
+
+Total phases to merge: {count}
+```
+
+After the summary, print exactly:
+
+```text
+Questions? Ask about any part of the feature PRD, TDD, or phase plan.
+Say "approve" to proceed with the merge.
+```
+
+**Stop and wait for the human to respond.**
+
+- If the human asks a question about the feature PRD, TDD, or phase plan, answer from the files you already read.
+- If the human requests a change, apply it to the relevant file(s) under `docs/features/{slug}/`, then re-print only the changed portion of the summary.
+- If the human says "approve", "yes", "continue", "looks good", "lgtm", or similar affirmative, proceed to the Merge Steps.
+- Do not proceed to the Merge Steps until the human signals approval. Do not prompt more than once — just wait.
+
+---
+
 ## Merge Steps
 
 Execute in order:

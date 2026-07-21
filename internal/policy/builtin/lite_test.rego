@@ -73,3 +73,39 @@ test_allow_mcp_tool_call if {
 	result := decision with input as {"action": "mcp.tool_call", "targets": [], "allowed_paths": []}
 	result.decision == "allow"
 }
+
+# Test: git.push is allowed (lite doesn't restrict)
+test_allow_git_push if {
+	result := decision with input as {"action": "git.push", "branch": "main", "targets": [], "allowed_paths": []}
+	result.decision == "allow"
+}
+
+# Test: git.commit is allowed (lite doesn't restrict)
+test_allow_git_commit if {
+	result := decision with input as {"action": "git.commit", "targets": [], "allowed_paths": []}
+	result.decision == "allow"
+}
+
+# Test: pr.create is allowed (lite doesn't restrict)
+test_allow_pr_create if {
+	result := decision with input as {"action": "pr.create", "targets": [], "allowed_paths": []}
+	result.decision == "allow"
+}
+
+# Test: pr.merge is allowed (lite doesn't restrict)
+test_allow_pr_merge if {
+	result := decision with input as {"action": "pr.merge", "targets": [], "allowed_paths": []}
+	result.decision == "allow"
+}
+
+# Test: deploy.trigger is allowed (lite doesn't restrict)
+test_allow_deploy_trigger if {
+	result := decision with input as {"action": "deploy.trigger", "targets": [], "allowed_paths": []}
+	result.decision == "allow"
+}
+
+# Test: file.read is allowed (lite doesn't restrict)
+test_allow_file_read if {
+	result := decision with input as {"action": "file.read", "targets": ["src/main.go"], "allowed_paths": []}
+	result.decision == "allow"
+}
