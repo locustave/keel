@@ -6,17 +6,17 @@ import (
 )
 
 // collectPolicyPaths returns all Rego policy directories in evaluation order:
-// 1. Built-in bundle (embedded in binary) - handled separately in Phase 2
-// 2. Global user policies (~/.config/keel/policies/)
+// 1. Built-in bundle (embedded in binary) - handled separately in NewEngine
+// 2. Global user policies (~/.keel/policies/)
 // 3. Custom bundle locations from config
-// 4. Project policies (.keel/policies/) - highest priority
+// 4. Project policies (.keel/policies/) - highest priority, wins over global
 func collectPolicyPaths(cfg PolicyConfig) []string {
 	var paths []string
 
-	// Global user policies
+	// Global user policies (~/.keel/policies/)
 	home, err := os.UserHomeDir()
 	if err == nil {
-		globalDir := filepath.Join(home, ".config", "keel", "policies")
+		globalDir := filepath.Join(home, ".keel", "policies")
 		if dirExists(globalDir) {
 			paths = append(paths, globalDir)
 		}

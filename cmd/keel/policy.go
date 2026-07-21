@@ -272,7 +272,7 @@ func runPolicyBundleList(cmd *cobra.Command, args []string) error {
 	}
 
 	home, _ := os.UserHomeDir()
-	globalDir := filepath.Join(home, ".config", "keel", "policies")
+	globalDir := filepath.Join(home, ".keel", "policies")
 	if info, err := os.Stat(globalDir); err == nil && info.IsDir() {
 		entries, _ := os.ReadDir(globalDir)
 		for _, e := range entries {

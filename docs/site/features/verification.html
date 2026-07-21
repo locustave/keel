@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verification — Keel Documentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<button class="sidebar-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')" aria-label="Toggle navigation">&#9776;</button>
+<div class="docs-layout">
+<nav class="sidebar">
+<div class="sidebar-logo">
+<a href="../index.html">
+<svg width="27" height="27" viewBox="0 0 32 32" fill="none" aria-hidden="true" style="display:block; flex-shrink:0;">
+  <circle cx="16" cy="16" r="13.4" stroke="#e9eef7" stroke-width="1.9"/>
+  <path d="M16 6.2 L21 17 L16 14.4 L11 17 Z" fill="#2f6dff"/>
+  <path d="M11.2 19 L16 25.8 L20.8 19 L16 21.4 Z" fill="#9fb2d6"/>
+</svg>
+<span class="logo-text"><span style="color:#2f6dff;">k</span>eel</span>
+<span class="logo-tag">docs</span>
+</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Getting Started</div>
+<a class="sidebar-link" href="../index.html">Overview</a>
+<a class="sidebar-link" href="../getting-started.html">Getting Started</a>
+<a class="sidebar-link" href="../how-keel-works.html">How Keel Works</a>
+<a class="sidebar-link" href="../configuration.html">Configuration</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">CLI Reference</div>
+<a class="sidebar-link" href="../cli/init.html">keel init</a>
+<a class="sidebar-link" href="../cli/phase.html">keel phase</a>
+<a class="sidebar-link" href="../cli/plan-phases.html">keel plan-phases</a>
+<a class="sidebar-link" href="../cli/current-phase.html">keel current-phase</a>
+<a class="sidebar-link" href="../cli/verify.html">keel verify</a>
+<a class="sidebar-link" href="../cli/rollback.html">keel rollback</a>
+<a class="sidebar-link" href="../cli/session.html">keel session</a>
+<a class="sidebar-link" href="../cli/report.html">keel report</a>
+<a class="sidebar-link" href="../cli/policy.html">keel policy</a>
+<a class="sidebar-link" href="../cli/merge-feature.html">keel merge-feature</a>
+<a class="sidebar-link" href="../cli/event.html">keel event</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Agent Commands</div>
+<a class="sidebar-link" href="../agent-commands/keel-run.html">/keel-run</a>
+<a class="sidebar-link" href="../agent-commands/new-feature.html">/new-feature</a>
+<a class="sidebar-link" href="../agent-commands/approve-feature.html">/approve-feature</a>
+<a class="sidebar-link" href="../agent-commands/rollback-phase.html">/rollback-phase</a>
+<a class="sidebar-link" href="../agent-commands/keel-create.html">/keel-create</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Features</div>
+<a class="sidebar-link" href="../features/phases.html">Phase System</a>
+<a class="sidebar-link" href="../features/policy.html">Policy Enforcement</a>
+<a class="sidebar-link" href="../features/sessions.html">Session Tracking</a>
+<a class="sidebar-link" href="../features/snapshots.html">Snapshots & Rollback</a>
+<a class="sidebar-link" href="../features/feature-workflow.html">Feature Workflow</a>
+<a class="sidebar-link" href="../features/rules.html">Harness Rules</a>
+<a class="sidebar-link" href="../features/audit.html">Audit Trail</a>
+<a class="sidebar-link" href="../features/tech-stack.html">Tech Stack Detection</a>
+<a class="sidebar-link active" href="../features/verification.html">Verification</a>
+</div>
+
+</nav>
+<main class="content">
+<div class="content-inner">
+<div class="breadcrumb"><a href="../index.html">Docs</a><span class="sep">/</span><a href="../features/phases.html">Features</a><span class="sep">/</span>Verification</div>
+<h1 id="verification">Verification</h1>
+<p><code>keel verify</code> checks that your project's governance harness is consistent and complete. Run it anytime to detect issues.</p>
+<hr>
+<h2 id="usage">Usage</h2>
+<pre><code class="language-bash"># Verify the entire harness
+keel verify
+
+# Also verify a specific phase gate
+keel verify --phase 3
+
+# Verify a different repository
+keel verify --repo /path/to/project</code></pre>
+<hr>
+<h2 id="what-it-checks">What It Checks</h2>
+<h3 id="required-files">Required Files</h3>
+<p>Keel checks that all required harness files exist:</p>
+<p><strong>Root files:</strong></p>
+<ul>
+<li><code>agent-rules.md</code></li>
+<li><code>keel/README.md</code></li>
+<li><code>BUILD_MANIFEST.yaml</code></li>
+<li><code>docs/PRD.md</code></li>
+<li><code>docs/phases/phase_0.md</code></li>
+<li><code>scripts/verify.sh</code></li>
+<li><code>scripts/verify_phase0.sh</code></li>
+<li><code>scripts/current_phase.sh</code></li>
+<li><code>scripts/merge_feature.py</code></li>
+</ul>
+<p><strong>Rule files</strong> (<code>keel/rules/</code>):</p>
+<ul>
+<li><code>pre-flight.md</code>, <code>phase-state.md</code>, <code>allowed-paths.md</code>, <code>gates.md</code></li>
+<li><code>retry-rollback.md</code>, <code>audit-ledger.md</code>, <code>drift-checkpoints.md</code>, <code>stale-plan.md</code></li>
+</ul>
+<p><strong>Command files</strong> (<code>keel/commands/</code>):</p>
+<ul>
+<li><code>preflight.md</code>, <code>keel-run.md</code>, <code>verify.md</code></li>
+<li><code>new-feature.md</code>, <code>approve-feature.md</code>, <code>rollback-phase.md</code></li>
+</ul>
+<p><strong>Asset files:</strong></p>
+<ul>
+<li><code>keel/hooks/preflight.sh</code></li>
+<li><code>keel/scripts/verify_repo.py</code>, <code>verify_phase0.py</code>, <code>validate_workflows.py</code></li>
+<li><code>keel/scripts/current_phase.py</code>, <code>merge_feature.py</code>, <code>preflight_context.py</code></li>
+<li><code>keel/skills.md</code></li>
+</ul>
+<h3 id="manifest-contiguity">Manifest Contiguity</h3>
+<p>Phase numbers in <code>BUILD_MANIFEST.yaml</code> must be contiguous starting from 0. If phases are <code>[0, 1, 3]</code> (missing 2), verification fails.</p>
+<h3 id="phase-file-sections">Phase File Sections</h3>
+<p>Every <code>docs/phases/phase_N.md</code> must contain these sections:</p>
+<ul>
+<li><code>## Phase Summary</code> or <code>## Phase Goal</code></li>
+<li><code>## Allowed Paths</code></li>
+<li><code>## Blocked Paths</code></li>
+<li><code>## Manifest Tasks</code> or <code>## Tasks</code></li>
+<li><code>## Verification Commands</code></li>
+<li><code>## Exit Criteria</code></li>
+<li><code>## Out of Scope</code></li>
+</ul>
+<h3 id="path-overlap">Path Overlap</h3>
+<p>Allowed paths and blocked paths within a phase file must not overlap. If a path appears in both sections, verification fails.</p>
+<h3 id="passed-gate-artifacts">Passed Gate Artifacts</h3>
+<p>For every phase with a <code>passed</code> gate:</p>
+<ul>
+<li><code>docs/build-ledger/phase_N_build.md</code> must exist</li>
+<li><code>docs/audit/phase_N.log</code> must exist</li>
+<li><code>exit_criteria_results</code> must exist in the gate JSON</li>
+<li>All exit criteria must have <code>passed: true</code></li>
+</ul>
+<h3 id="orphaned-phases">Orphaned Phases</h3>
+<p>Phases that have a pre-manifest (<code>.agent/snapshots/phase_N.pre.manifest.json</code>) but no gate file and no failed gate file are flagged:</p>
+<pre><code>phase 3 was started (has pre-manifest) but never closed — run: keel phase close 3</code></pre>
+<h3 id="stale-references">Stale References</h3>
+<p>Keel scans <code>agent-rules.md</code>, <code>keel/</code>, <code>docs/phases/</code>, and <code>BUILD_MANIFEST.yaml</code> for references to retired concepts:</p>
+<table>
+<thead><tr>
+<th>Stale Reference</th>
+<th>Meaning</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>Agent Inbox</code></td>
+<td>Retired — replaced by slash commands</td>
+</tr>
+<tr>
+<td><code>HARNESS.md</code></td>
+<td>Retired — replaced by <code>keel/README.md</code></td>
+</tr>
+<tr>
+<td><code>phase_prompts</code></td>
+<td>Retired — replaced by <code>docs/phases/</code></td>
+</tr>
+<tr>
+<td><code>harness/</code></td>
+<td>Retired — replaced by <code>keel/</code></td>
+</tr>
+</tbody></table>
+<h3 id="single-phase-gate-check">Single-Phase Gate Check</h3>
+<p>With <code>--phase N</code>, also verifies that the specific phase has a passed gate with valid data.</p>
+<hr>
+<h2 id="exit-codes">Exit Codes</h2>
+<table>
+<thead><tr>
+<th>Code</th>
+<th>Meaning</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>All checks passed</td>
+</tr>
+<tr>
+<td>1</td>
+<td>One or more checks failed</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="error-output">Error Output</h2>
+<p>Failures are listed one per line:</p>
+<pre><code>Repository verification failed:
+- missing required path: docs/PRD.md
+- manifest phases are not contiguous from 0: [0, 1, 3]
+- phase 2 missing marker ## Exit Criteria
+- phase 3 gate is passed but build ledger is missing
+- stale harness/ reference: keel/rules/old-rule.md
+- phase 4 was started (has pre-manifest) but never closed — run: keel phase close 4</code></pre>
+<hr>
+<h2 id="when-to-run">When to Run</h2>
+<ul>
+<li><strong>After <code>keel init</code></strong> — confirm bootstrap succeeded</li>
+<li><strong>After Phase 0</strong> — confirm all phase files were generated correctly</li>
+<li><strong>Before starting a phase</strong> — confirm harness is consistent</li>
+<li><strong>After rollback</strong> — confirm cleanup was complete</li>
+<li><strong>In CI</strong> — add <code>keel verify</code> to your CI pipeline as a harness health check</li>
+</ul>
+
+</div>
+</main>
+</div>
+</body>
+</html>

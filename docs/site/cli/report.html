@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>keel report — Keel Documentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<button class="sidebar-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')" aria-label="Toggle navigation">&#9776;</button>
+<div class="docs-layout">
+<nav class="sidebar">
+<div class="sidebar-logo">
+<a href="../index.html">
+<svg width="27" height="27" viewBox="0 0 32 32" fill="none" aria-hidden="true" style="display:block; flex-shrink:0;">
+  <circle cx="16" cy="16" r="13.4" stroke="#e9eef7" stroke-width="1.9"/>
+  <path d="M16 6.2 L21 17 L16 14.4 L11 17 Z" fill="#2f6dff"/>
+  <path d="M11.2 19 L16 25.8 L20.8 19 L16 21.4 Z" fill="#9fb2d6"/>
+</svg>
+<span class="logo-text"><span style="color:#2f6dff;">k</span>eel</span>
+<span class="logo-tag">docs</span>
+</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Getting Started</div>
+<a class="sidebar-link" href="../index.html">Overview</a>
+<a class="sidebar-link" href="../getting-started.html">Getting Started</a>
+<a class="sidebar-link" href="../how-keel-works.html">How Keel Works</a>
+<a class="sidebar-link" href="../configuration.html">Configuration</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">CLI Reference</div>
+<a class="sidebar-link" href="../cli/init.html">keel init</a>
+<a class="sidebar-link" href="../cli/phase.html">keel phase</a>
+<a class="sidebar-link" href="../cli/plan-phases.html">keel plan-phases</a>
+<a class="sidebar-link" href="../cli/current-phase.html">keel current-phase</a>
+<a class="sidebar-link" href="../cli/verify.html">keel verify</a>
+<a class="sidebar-link" href="../cli/rollback.html">keel rollback</a>
+<a class="sidebar-link" href="../cli/session.html">keel session</a>
+<a class="sidebar-link active" href="../cli/report.html">keel report</a>
+<a class="sidebar-link" href="../cli/policy.html">keel policy</a>
+<a class="sidebar-link" href="../cli/merge-feature.html">keel merge-feature</a>
+<a class="sidebar-link" href="../cli/event.html">keel event</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Agent Commands</div>
+<a class="sidebar-link" href="../agent-commands/keel-run.html">/keel-run</a>
+<a class="sidebar-link" href="../agent-commands/new-feature.html">/new-feature</a>
+<a class="sidebar-link" href="../agent-commands/approve-feature.html">/approve-feature</a>
+<a class="sidebar-link" href="../agent-commands/rollback-phase.html">/rollback-phase</a>
+<a class="sidebar-link" href="../agent-commands/keel-create.html">/keel-create</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Features</div>
+<a class="sidebar-link" href="../features/phases.html">Phase System</a>
+<a class="sidebar-link" href="../features/policy.html">Policy Enforcement</a>
+<a class="sidebar-link" href="../features/sessions.html">Session Tracking</a>
+<a class="sidebar-link" href="../features/snapshots.html">Snapshots & Rollback</a>
+<a class="sidebar-link" href="../features/feature-workflow.html">Feature Workflow</a>
+<a class="sidebar-link" href="../features/rules.html">Harness Rules</a>
+<a class="sidebar-link" href="../features/audit.html">Audit Trail</a>
+<a class="sidebar-link" href="../features/tech-stack.html">Tech Stack Detection</a>
+<a class="sidebar-link" href="../features/verification.html">Verification</a>
+</div>
+
+</nav>
+<main class="content">
+<div class="content-inner">
+<div class="breadcrumb"><a href="../index.html">Docs</a><span class="sep">/</span><a href="../cli/init.html">CLI Reference</a><span class="sep">/</span>keel report</div>
+<h1 id="keel-report">keel report</h1>
+<p>Generate reports from the session event ledger.</p>
+<hr>
+<h2 id="usage">Usage</h2>
+<pre><code class="language-bash">keel report &lt;subcommand&gt; [flags]</code></pre>
+<h2 id="subcommands">Subcommands</h2>
+<h3 id="keel-report-session">keel report session</h3>
+<pre><code class="language-bash">keel report session [session-id] [--repo .]</code></pre>
+<p>Print a summary report for the active (or named) session.</p>
+<p><strong>Output includes:</strong> session ID, duration, phases completed, total events, tool call summary, status.</p>
+<hr>
+<h3 id="keel-report-phase">keel report phase</h3>
+<pre><code class="language-bash">keel report phase &lt;phase-id&gt; [--repo .]</code></pre>
+<p>Print a report for a specific phase within the active session.</p>
+<p><strong>Arguments:</strong> Phase ID (required, e.g., <code>phase_1</code>)</p>
+<p><strong>Output includes:</strong> phase duration, tasks completed, files changed, exit criteria results.</p>
+<hr>
+<h3 id="keel-report-tokens">keel report tokens</h3>
+<pre><code class="language-bash">keel report tokens [--repo .] [--group-by phase|implementer|actor]</code></pre>
+<p>Print a token usage report for the active session.</p>
+<p><strong>Flags:</strong></p>
+<table>
+<thead><tr>
+<th>Flag</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>--group-by</code></td>
+<td>string</td>
+<td></td>
+<td>Group tokens by: <code>phase</code>, <code>implementer</code>, or <code>actor</code></td>
+</tr>
+</tbody></table>
+<p><strong>Output includes:</strong> input tokens, output tokens, total tokens, grouped by the selected dimension.</p>
+<hr>
+<h3 id="keel-report-tools">keel report tools</h3>
+<pre><code class="language-bash">keel report tools [--repo .]</code></pre>
+<p>Print a tool usage report for the active session.</p>
+<p><strong>Output includes:</strong> tool call counts, success/failure rates, most-used tools.</p>
+<hr>
+<h3 id="keel-report-debug">keel report debug</h3>
+<pre><code class="language-bash">keel report debug [--repo .]</code></pre>
+<p>Print a debug-loop report for the active session.</p>
+<p><strong>Output includes:</strong> debug loop counts — how many times the agent retried failing operations.</p>
+<hr>
+<h2 id="examples">Examples</h2>
+<pre><code class="language-bash"># Full session summary
+keel report session
+
+# Specific session
+keel report session a1b2c3d4
+
+# Phase-by-phase token breakdown
+keel report tokens --group-by phase
+
+# Tool usage patterns
+keel report tools
+
+# Debug loop frequency
+keel report debug</code></pre>
+
+</div>
+</main>
+</div>
+</body>
+</html>

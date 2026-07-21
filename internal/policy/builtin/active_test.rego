@@ -109,3 +109,45 @@ test_allow_mcp_tool_call if {
 	result := decision with input as {"action": "mcp.tool_call", "targets": [], "allowed_paths": []}
 	result.decision == "allow"
 }
+
+# Test: git.commit is allowed (active doesn't restrict commits)
+test_allow_git_commit if {
+	result := decision with input as {"action": "git.commit", "targets": [], "allowed_paths": []}
+	result.decision == "allow"
+}
+
+# Test: pr.create is allowed (active doesn't restrict PR creation)
+test_allow_pr_create if {
+	result := decision with input as {"action": "pr.create", "targets": [], "allowed_paths": []}
+	result.decision == "allow"
+}
+
+# Test: file.read of normal file is allowed
+test_allow_file_read_normal if {
+	result := decision with input as {"action": "file.read", "targets": ["internal/main.go"], "allowed_paths": []}
+	result.decision == "allow"
+}
+
+# Test: reading .key file requires approval
+test_require_approval_read_key if {
+	result := decision with input as {"action": "file.read", "targets": ["server.key"], "allowed_paths": []}
+	result.decision == "require_approval"
+}
+
+# Test: reading credential file requires approval
+test_require_approval_read_credential if {
+	result := decision with input as {"action": "file.read", "targets": [".aws/credentials"], "allowed_paths": []}
+	result.decision == "require_approval"
+}
+
+# Test: file.delete of non-governance file is allowed
+test_allow_delete_non_governance if {
+	result := decision with input as {"action": "file.delete", "command": "rm temp.txt", "targets": ["temp.txt"], "allowed_paths": []}
+	result.decision == "allow"
+}
+
+# Test: deleting CLAUDE.md is denied
+test_deny_delete_claude_md if {
+	result := decision with input as {"action": "file.delete", "targets": ["CLAUDE.md"], "allowed_paths": []}
+	result.decision == "deny"
+}

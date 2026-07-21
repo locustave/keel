@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feature Workflow — Keel Documentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<button class="sidebar-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')" aria-label="Toggle navigation">&#9776;</button>
+<div class="docs-layout">
+<nav class="sidebar">
+<div class="sidebar-logo">
+<a href="../index.html">
+<svg width="27" height="27" viewBox="0 0 32 32" fill="none" aria-hidden="true" style="display:block; flex-shrink:0;">
+  <circle cx="16" cy="16" r="13.4" stroke="#e9eef7" stroke-width="1.9"/>
+  <path d="M16 6.2 L21 17 L16 14.4 L11 17 Z" fill="#2f6dff"/>
+  <path d="M11.2 19 L16 25.8 L20.8 19 L16 21.4 Z" fill="#9fb2d6"/>
+</svg>
+<span class="logo-text"><span style="color:#2f6dff;">k</span>eel</span>
+<span class="logo-tag">docs</span>
+</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Getting Started</div>
+<a class="sidebar-link" href="../index.html">Overview</a>
+<a class="sidebar-link" href="../getting-started.html">Getting Started</a>
+<a class="sidebar-link" href="../how-keel-works.html">How Keel Works</a>
+<a class="sidebar-link" href="../configuration.html">Configuration</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">CLI Reference</div>
+<a class="sidebar-link" href="../cli/init.html">keel init</a>
+<a class="sidebar-link" href="../cli/phase.html">keel phase</a>
+<a class="sidebar-link" href="../cli/plan-phases.html">keel plan-phases</a>
+<a class="sidebar-link" href="../cli/current-phase.html">keel current-phase</a>
+<a class="sidebar-link" href="../cli/verify.html">keel verify</a>
+<a class="sidebar-link" href="../cli/rollback.html">keel rollback</a>
+<a class="sidebar-link" href="../cli/session.html">keel session</a>
+<a class="sidebar-link" href="../cli/report.html">keel report</a>
+<a class="sidebar-link" href="../cli/policy.html">keel policy</a>
+<a class="sidebar-link" href="../cli/merge-feature.html">keel merge-feature</a>
+<a class="sidebar-link" href="../cli/event.html">keel event</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Agent Commands</div>
+<a class="sidebar-link" href="../agent-commands/keel-run.html">/keel-run</a>
+<a class="sidebar-link" href="../agent-commands/new-feature.html">/new-feature</a>
+<a class="sidebar-link" href="../agent-commands/approve-feature.html">/approve-feature</a>
+<a class="sidebar-link" href="../agent-commands/rollback-phase.html">/rollback-phase</a>
+<a class="sidebar-link" href="../agent-commands/keel-create.html">/keel-create</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Features</div>
+<a class="sidebar-link" href="../features/phases.html">Phase System</a>
+<a class="sidebar-link" href="../features/policy.html">Policy Enforcement</a>
+<a class="sidebar-link" href="../features/sessions.html">Session Tracking</a>
+<a class="sidebar-link" href="../features/snapshots.html">Snapshots & Rollback</a>
+<a class="sidebar-link active" href="../features/feature-workflow.html">Feature Workflow</a>
+<a class="sidebar-link" href="../features/rules.html">Harness Rules</a>
+<a class="sidebar-link" href="../features/audit.html">Audit Trail</a>
+<a class="sidebar-link" href="../features/tech-stack.html">Tech Stack Detection</a>
+<a class="sidebar-link" href="../features/verification.html">Verification</a>
+</div>
+
+</nav>
+<main class="content">
+<div class="content-inner">
+<div class="breadcrumb"><a href="../index.html">Docs</a><span class="sep">/</span><a href="../features/phases.html">Features</a><span class="sep">/</span>Feature Workflow</div>
+<h1 id="feature-workflow">Feature Workflow</h1>
+<p>Keel supports adding features to an existing project through a draft-review-approve workflow. Features are scoped workspaces with their own PRD, TDD, and phase plan that get merged into the project manifest when approved.</p>
+<hr>
+<h2 id="overview">Overview</h2>
+<p>The feature workflow has three stages:</p>
+<pre><code>/new-feature &quot;Feature Name&quot;    →    Review &amp; Edit    →    /approve-feature slug
+        │                              │                        │
+        ▼                              ▼                        ▼
+  Draft workspace              Human reviews PRD,        Merge into project
+  docs/features/{slug}/        TDD, phase plan           BUILD_MANIFEST.yaml</code></pre>
+<hr>
+<h2 id="stage-1-draft-new-feature">Stage 1: Draft (<code>/new-feature</code>)</h2>
+<p>In your AI agent, type:</p>
+<pre><code>/new-feature notification center</code></pre>
+<p>The agent:</p>
+<ol>
+<li><strong>Derives a slug</strong> — <code>notification-center</code> (lowercase, hyphens for spaces/special chars)</li>
+<li><strong>Asks for a description</strong> — what problem does this feature solve and what should it do?</li>
+<li><strong>Reads context</strong> — <code>agent-rules.md</code>, <code>docs/PRD.md</code>, <code>docs/TDD.md</code>, <code>BUILD_MANIFEST.yaml</code></li>
+<li><strong>Creates four files</strong> under <code>docs/features/notification-center/</code>:</li>
+</ol>
+<h3 id="prd-md-feature-requirements"><code>PRD.md</code> — Feature Requirements</h3>
+<pre><code class="language-markdown"># PRD: Notification Center
+
+&gt; Extends: docs/PRD.md
+
+## Problem Statement
+Users have no way to see recent activity...
+
+## Goals
+- Real-time notification feed
+- Mark as read/unread
+
+## Non-Goals
+- Push notifications to mobile devices
+
+## User Stories
+- As a user, I want to see recent notifications...
+
+## Acceptance Criteria
+- Notification bell shows unread count
+- Clicking a notification marks it as read</code></pre>
+<h3 id="tdd-md-feature-technical-design"><code>TDD.md</code> — Feature Technical Design</h3>
+<pre><code class="language-markdown"># TDD: Notification Center
+
+&gt; Extends: docs/TDD.md
+
+## Design Summary
+Add a notifications table and REST API...
+
+## Components Affected
+- internal/db/: add notifications table
+
+## New Components
+- internal/notifications/: notification service
+
+## Tech Stack
+| Dimension | This feature uses |
+|-----------|------------------|
+| Language / runtime | Go 1.22 |
+| Test runner | go test |
+| New dependencies | none |
+
+## Risks and Open Questions
+- WebSocket vs polling for real-time updates</code></pre>
+<h3 id="build-manifest-yaml-feature-phase-plan"><code>BUILD_MANIFEST.yaml</code> — Feature Phase Plan</h3>
+<pre><code class="language-yaml">feature: notification-center
+feature_name: Notification Center
+status: draft
+phases:
+  - phase: 1
+    name: Notification Data Model
+    goal: Create notifications table and migration
+    tasks:
+      - Write migration SQL
+      - Create notification repository
+    exit_criteria:
+      - migration applies cleanly
+  - phase: 2
+    name: Notification API
+    goal: REST endpoints for notifications
+    tasks:
+      - GET /api/v1/notifications
+      - PATCH /api/v1/notifications/:id/read
+    exit_criteria:
+      - go test ./internal/notifications/... exits 0</code></pre>
+<p>Phase numbers start from 1 within the feature — they are renumbered when approved.</p>
+<h3 id="status-md-lifecycle-tracking"><code>STATUS.md</code> — Lifecycle Tracking</h3>
+<pre><code class="language-markdown"># Feature: Notification Center
+
+feature: notification-center
+status: draft
+created: 2026-07-20
+approved:
+started:
+shipped:</code></pre>
+<h3 id="interactive-review">Interactive Review</h3>
+<p>After creating the files, the agent shows a structured summary:</p>
+<pre><code>Feature Summary: Notification Center
+
+Problem   : Users have no way to see recent activity
+Goals     : - Real-time notification feed
+            - Mark as read/unread
+Non-Goals : - Push notifications to mobile devices
+Approach  : Add notifications table and REST API
+
+Components affected : internal/db/
+New components      : internal/notifications/
+New dependencies    : none
+Blockers            : none
+
+Phase Breakdown:
+  Phase 1: Notification Data Model — Create notifications table
+    Tasks (2): Write migration SQL, Create notification repository
+    Exit criteria (1): migration applies cleanly
+  Phase 2: Notification API — REST endpoints
+    Tasks (2): GET endpoint, PATCH endpoint
+    Exit criteria (1): go test exits 0
+
+Total phases: 2 (will be assigned starting from project phase 7)</code></pre>
+<p>You can ask questions about any part of the design, request changes, or say "looks good" to finalize.</p>
+<hr>
+<h2 id="stage-2-review">Stage 2: Review</h2>
+<p>Before approving, review the generated files:</p>
+<pre><code>docs/features/notification-center/
+├── PRD.md
+├── TDD.md
+├── BUILD_MANIFEST.yaml
+└── STATUS.md</code></pre>
+<p>Edit any file directly. The feature stays in <code>draft</code> status until explicitly approved.</p>
+<h3 id="blocker-handling">Blocker Handling</h3>
+<p>If the TDD identifies blockers (missing backend entity, missing API route, missing migration), the agent surfaces them before creating workspace files. Blockers must be acknowledged before proceeding.</p>
+<hr>
+<h2 id="stage-3-approve-approve-feature">Stage 3: Approve (<code>/approve-feature</code>)</h2>
+<p>When you are satisfied with the feature design:</p>
+<pre><code>/approve-feature notification-center</code></pre>
+<p>The agent:</p>
+<ol>
+<li><strong>Dry-runs the merge</strong> — <code>keel merge-feature notification-center</code> shows what would change</li>
+<li><strong>Asks for confirmation</strong> — you review the dry-run output</li>
+<li><strong>Executes the merge</strong> — <code>keel merge-feature notification-center --confirm</code></li>
+<li><strong>Renumbers phases</strong> — feature phases 1, 2 become project phases 7, 8 (appended after the last existing phase)</li>
+<li><strong>Updates STATUS.md</strong> — status changes from <code>draft</code> to <code>approved</code></li>
+<li><strong>Appends references</strong> — links added to <code>docs/PRD.md</code> and <code>docs/TDD.md</code></li>
+<li><strong>Generates phase files</strong> — <code>docs/phases/phase_7.md</code>, <code>docs/phases/phase_8.md</code></li>
+</ol>
+<p>After approval, build the feature phases like any other:</p>
+<pre><code>/keel-run 7
+/keel-run 8</code></pre>
+<hr>
+<h2 id="cli-commands">CLI Commands</h2>
+<h3 id="merge-feature-used-by-approve-feature">Merge Feature (used by <code>/approve-feature</code>)</h3>
+<pre><code class="language-bash"># Dry-run: show what would change
+keel merge-feature notification-center
+
+# Execute the merge
+keel merge-feature notification-center --confirm</code></pre>
+<h3 id="plan-phases-for-a-feature">Plan Phases for a Feature</h3>
+<pre><code class="language-bash">keel plan-phases \
+  --tdd docs/features/notification-center/TDD.md \
+  --feature-slug notification-center \
+  --confirm</code></pre>
+<hr>
+<h2 id="rules">Rules</h2>
+<ul>
+<li><code>/new-feature</code> does not modify the project <code>BUILD_MANIFEST.yaml</code></li>
+<li><code>/new-feature</code> does not implement product code</li>
+<li><code>/approve-feature</code> does not implement product code</li>
+<li><code>/approve-feature</code> does not run <code>/keel-run</code> — it only merges the plan</li>
+<li>Feature phase numbers are local (1, 2, 3) and renumbered at approval</li>
+<li>If <code>docs/features/{slug}/</code> already exists, the agent asks before overwriting</li>
+</ul>
+
+</div>
+</main>
+</div>
+</body>
+</html>

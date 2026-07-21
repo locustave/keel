@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harness Rules — Keel Documentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<button class="sidebar-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')" aria-label="Toggle navigation">&#9776;</button>
+<div class="docs-layout">
+<nav class="sidebar">
+<div class="sidebar-logo">
+<a href="../index.html">
+<svg width="27" height="27" viewBox="0 0 32 32" fill="none" aria-hidden="true" style="display:block; flex-shrink:0;">
+  <circle cx="16" cy="16" r="13.4" stroke="#e9eef7" stroke-width="1.9"/>
+  <path d="M16 6.2 L21 17 L16 14.4 L11 17 Z" fill="#2f6dff"/>
+  <path d="M11.2 19 L16 25.8 L20.8 19 L16 21.4 Z" fill="#9fb2d6"/>
+</svg>
+<span class="logo-text"><span style="color:#2f6dff;">k</span>eel</span>
+<span class="logo-tag">docs</span>
+</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Getting Started</div>
+<a class="sidebar-link" href="../index.html">Overview</a>
+<a class="sidebar-link" href="../getting-started.html">Getting Started</a>
+<a class="sidebar-link" href="../how-keel-works.html">How Keel Works</a>
+<a class="sidebar-link" href="../configuration.html">Configuration</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">CLI Reference</div>
+<a class="sidebar-link" href="../cli/init.html">keel init</a>
+<a class="sidebar-link" href="../cli/phase.html">keel phase</a>
+<a class="sidebar-link" href="../cli/plan-phases.html">keel plan-phases</a>
+<a class="sidebar-link" href="../cli/current-phase.html">keel current-phase</a>
+<a class="sidebar-link" href="../cli/verify.html">keel verify</a>
+<a class="sidebar-link" href="../cli/rollback.html">keel rollback</a>
+<a class="sidebar-link" href="../cli/session.html">keel session</a>
+<a class="sidebar-link" href="../cli/report.html">keel report</a>
+<a class="sidebar-link" href="../cli/policy.html">keel policy</a>
+<a class="sidebar-link" href="../cli/merge-feature.html">keel merge-feature</a>
+<a class="sidebar-link" href="../cli/event.html">keel event</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Agent Commands</div>
+<a class="sidebar-link" href="../agent-commands/keel-run.html">/keel-run</a>
+<a class="sidebar-link" href="../agent-commands/new-feature.html">/new-feature</a>
+<a class="sidebar-link" href="../agent-commands/approve-feature.html">/approve-feature</a>
+<a class="sidebar-link" href="../agent-commands/rollback-phase.html">/rollback-phase</a>
+<a class="sidebar-link" href="../agent-commands/keel-create.html">/keel-create</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Features</div>
+<a class="sidebar-link" href="../features/phases.html">Phase System</a>
+<a class="sidebar-link" href="../features/policy.html">Policy Enforcement</a>
+<a class="sidebar-link" href="../features/sessions.html">Session Tracking</a>
+<a class="sidebar-link" href="../features/snapshots.html">Snapshots & Rollback</a>
+<a class="sidebar-link" href="../features/feature-workflow.html">Feature Workflow</a>
+<a class="sidebar-link active" href="../features/rules.html">Harness Rules</a>
+<a class="sidebar-link" href="../features/audit.html">Audit Trail</a>
+<a class="sidebar-link" href="../features/tech-stack.html">Tech Stack Detection</a>
+<a class="sidebar-link" href="../features/verification.html">Verification</a>
+</div>
+
+</nav>
+<main class="content">
+<div class="content-inner">
+<div class="breadcrumb"><a href="../index.html">Docs</a><span class="sep">/</span><a href="../features/phases.html">Features</a><span class="sep">/</span>Harness Rules</div>
+<h1 id="harness-rules">Harness Rules</h1>
+<p>Rules are markdown files in <code>keel/rules/</code> that your AI agent reads before modifying code. They define governance constraints — what the agent must do, what it must not do, and how it handles edge cases.</p>
+<p>Rules are advisory: the agent follows them because the instructions say to, not because of runtime enforcement. However, several rules have detection mechanisms that flag violations after the fact.</p>
+<hr>
+<h2 id="rule-files">Rule Files</h2>
+<h3 id="phase-state-md-phase-state-management"><code>phase-state.md</code> — Phase State Management</h3>
+<p>Defines how phase state is tracked via gate files in <code>.agent/phase_gates/</code>.</p>
+<p><strong>Key rules:</strong></p>
+<ul>
+<li>The lowest manifest phase without a passed gate is the next phase to execute</li>
+<li>Gate files are the source of truth for phase state</li>
+<li>A phase cannot be started if a prior phase has no passed gate</li>
+<li>Rolled-back gates (<code>.rolled_back.json</code>) are preserved for audit</li>
+</ul>
+<h3 id="gates-md-gate-record-schema"><code>gates.md</code> — Gate Record Schema</h3>
+<p>Defines the required shape of gate files.</p>
+<p><strong>Required fields:</strong></p>
+<pre><code class="language-json">{
+  &quot;phase&quot;: 0,
+  &quot;name&quot;: &quot;Phase Name&quot;,
+  &quot;status&quot;: &quot;passed|failed|pending&quot;,
+  &quot;timestamp_utc&quot;: &quot;ISO timestamp&quot;,
+  &quot;files_changed&quot;: [],
+  &quot;commands&quot;: [],
+  &quot;exit_criteria_results&quot;: [
+    {&quot;criterion&quot;: &quot;description&quot;, &quot;passed&quot;: true}
+  ]
+}</code></pre>
+<p><strong>Detection:</strong> <code>keel verify</code> checks that passed gates have valid exit criteria results.</p>
+<h3 id="allowed-paths-md-path-restrictions"><code>allowed-paths.md</code> — Path Restrictions</h3>
+<p>Agents may only modify files within the phase's declared allowed paths and must not touch blocked paths.</p>
+<p><strong>Key rules:</strong></p>
+<ul>
+<li>Read the <code>## Allowed Paths</code> and <code>## Blocked Paths</code> sections from the phase file</li>
+<li>Only create/modify files within allowed paths</li>
+<li>Never touch blocked paths (PRD, TDD, manifest, other phase files, keel/ directory)</li>
+<li>If a required change touches a blocked path, stop and report a scope expansion</li>
+</ul>
+<p><strong>Detection:</strong> <code>keel verify</code> checks for allowed/blocked path overlap. The <code>active</code> and <code>lockdown</code> policy bundles enforce path restrictions at runtime.</p>
+<h3 id="audit-ledger-md-audit-requirements"><code>audit-ledger.md</code> — Audit Requirements</h3>
+<p>Every phase must produce audit artifacts.</p>
+<p><strong>Required artifacts:</strong></p>
+<ul>
+<li><code>docs/audit/phase_N.log</code> — human-readable timestamped log</li>
+<li><code>docs/build-ledger/phase_N_build.md</code> — human-readable build summary</li>
+<li><code>.agent/audit.jsonl</code> — append-only event log (one line per major event)</li>
+<li><code>.agent/run_log.jsonl</code> — append-only execution log</li>
+</ul>
+<p><strong>Detection:</strong> <code>keel verify</code> checks that passed gates have corresponding build ledgers and audit logs.</p>
+<h3 id="pre-flight-md-pre-phase-validation"><code>pre-flight.md</code> — Pre-Phase Validation</h3>
+<p>Before starting a phase, the agent must:</p>
+<ol>
+<li>Read <code>agent-rules.md</code></li>
+<li>Read <code>BUILD_MANIFEST.yaml</code></li>
+<li>Read all files under <code>keel/rules/*</code></li>
+<li>Confirm the requested phase exists in the manifest</li>
+<li>Confirm the phase file exists</li>
+<li>Confirm prior phases have passed gates</li>
+</ol>
+<h3 id="stale-plan-md-stale-plan-detection"><code>stale-plan.md</code> — Stale Plan Detection</h3>
+<p>Before executing a phase, the agent checks whether the phase file is stale.</p>
+<p><strong>Stale indicators:</strong></p>
+<ul>
+<li>Phase tasks don't match the manifest</li>
+<li>Exit criteria don't match the manifest</li>
+<li>PRD or TDD have been modified since the phase file was generated</li>
+</ul>
+<p><strong>Action:</strong> If stale, stop and tell the user to run <code>keel plan-phases --confirm</code>.</p>
+<h3 id="drift-checkpoints-md-drift-detection"><code>drift-checkpoints.md</code> — Drift Detection</h3>
+<p>If Drift (a scope-drift detection tool) is available:</p>
+<ul>
+<li>Start or reuse a Drift session for the phase</li>
+<li>Create a checkpoint after each green task</li>
+<li>Create a checkpoint after exit criteria pass</li>
+<li>Stop if drift score becomes red</li>
+</ul>
+<p>If Drift is not available, proceed with harness-only controls.</p>
+<h3 id="retry-rollback-md-retry-and-rollback-logic"><code>retry-rollback.md</code> — Retry and Rollback Logic</h3>
+<p>When a task fails:</p>
+<ol>
+<li>Retry the task (up to the configured limit)</li>
+<li>If retries are exhausted, mark the phase as failed</li>
+<li>Report the failure with enough context for the human to decide whether to rollback</li>
+</ol>
+<p>The agent does not automatically rollback — it reports and waits for human decision.</p>
+<h3 id="data-model-contract-md-backend-model-validation"><code>data-model-contract.md</code> — Backend Model Validation</h3>
+<p>Ensures backend entities exist before UI implementation begins.</p>
+<p><strong>Key rules:</strong></p>
+<ul>
+<li>Any phase creating a UI entity must confirm the entity has:</li>
+</ul>
+<ol>
+<li>A backend model (struct/class)</li>
+<li>A database table or persistent storage schema</li>
+<li>A documented API route in <code>docs/api-contract.md</code></li>
+</ol>
+<ul>
+<li>If the backend entity does not exist, stop — do not substitute, hardcode, or create it outside the phase scope</li>
+<li>This prevents the common agent failure mode of building UI against non-existent APIs</li>
+</ul>
+<h3 id="tdd-builder-md-tdd-generation-procedure"><code>tdd-builder.md</code> — TDD Generation Procedure</h3>
+<p>Used during Phase 0 to generate <code>docs/TDD.md</code> from <code>docs/PRD.md</code>.</p>
+<p><strong>Procedure:</strong></p>
+<ol>
+<li>Read the PRD to understand the product</li>
+<li>Check <code>agent-rules.md ## Tech Stack</code>:</li>
+</ol>
+<ul>
+<li>If populated (no placeholder dashes), use those values</li>
+<li>If empty, ask 5 questions: language, storage, UI, test runner, deployment</li>
+</ul>
+<ol>
+<li>Fill <code>docs/TDD.template.md</code> with PRD context and tech answers</li>
+<li>Replace all <code>{placeholder}</code> tokens</li>
+<li>Write to <code>docs/TDD.md</code></li>
+</ol>
+<hr>
+<h2 id="how-rules-are-read">How Rules Are Read</h2>
+<p>When the agent runs <code>/keel-run N</code>, the command instructions say:</p>
+<pre><code>Before modifying files, read and execute all rules under:
+- keel/rules/*</code></pre>
+<p>The agent reads every rule file and applies the constraints during execution. Rules are not loaded by the CLI — they exist only as markdown instructions for the agent.</p>
+<hr>
+<h2 id="enforcement-vs-advisory">Enforcement vs Advisory</h2>
+<table>
+<thead><tr>
+<th>Rule</th>
+<th>Type</th>
+<th>Detection If Skipped</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Phase state (gate sequence)</td>
+<td>Advisory</td>
+<td><code>keel current-phase</code> checks gate files</td>
+</tr>
+<tr>
+<td>Gate schema</td>
+<td>Enforced</td>
+<td><code>keel phase close</code> writes the correct schema</td>
+</tr>
+<tr>
+<td>Allowed/blocked paths</td>
+<td>Advisory</td>
+<td><code>keel verify</code> checks overlap; <code>active</code>/<code>lockdown</code> policy enforces at runtime</td>
+</tr>
+<tr>
+<td>Audit artifacts</td>
+<td>Enforced</td>
+<td><code>keel phase close</code> writes all artifacts</td>
+</tr>
+<tr>
+<td>Pre-flight validation</td>
+<td>Advisory</td>
+<td>Agent self-reports</td>
+</tr>
+<tr>
+<td>Stale plan detection</td>
+<td>Advisory</td>
+<td>Agent self-reports</td>
+</tr>
+<tr>
+<td>Drift checkpoints</td>
+<td>Advisory</td>
+<td>Drift tool reports (if available)</td>
+</tr>
+<tr>
+<td>Retry/rollback logic</td>
+<td>Advisory</td>
+<td>Visible in build ledger</td>
+</tr>
+<tr>
+<td>Data model contract</td>
+<td>Advisory</td>
+<td>Agent self-reports missing entities</td>
+</tr>
+<tr>
+<td>TDD generation</td>
+<td>Advisory</td>
+<td>Phase 0 exit criteria verify TDD exists</td>
+</tr>
+</tbody></table>
+
+</div>
+</main>
+</div>
+</body>
+</html>

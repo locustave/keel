@@ -177,7 +177,7 @@ func classifyReadRisk(path string) string {
 }
 
 func isGitPush(cmd string) bool {
-	return strings.Contains(cmd, "git push") || strings.Contains(cmd, "git push")
+	return strings.Contains(cmd, "git push")
 }
 
 func isGitCommit(cmd string) bool {
@@ -193,11 +193,27 @@ func isPRMerge(cmd string) bool {
 }
 
 func isDeploy(cmd string) bool {
-	return strings.Contains(cmd, "deploy") && (strings.Contains(cmd, "kubectl") ||
-		strings.Contains(cmd, "terraform") ||
-		strings.Contains(cmd, "fly deploy") ||
-		strings.Contains(cmd, "gcloud") ||
-		strings.Contains(cmd, "aws"))
+	// Explicit deploy commands
+	if strings.Contains(cmd, "fly deploy") {
+		return true
+	}
+	// kubectl apply/rollout/set-image are deployment actions
+	if strings.Contains(cmd, "kubectl") && (strings.Contains(cmd, "apply") ||
+		strings.Contains(cmd, "rollout") || strings.Contains(cmd, "set image") ||
+		strings.Contains(cmd, "deploy")) {
+		return true
+	}
+	// terraform apply/destroy are deployment actions
+	if strings.Contains(cmd, "terraform") && (strings.Contains(cmd, "apply") ||
+		strings.Contains(cmd, "destroy")) {
+		return true
+	}
+	// Cloud CLI deploy commands
+	if strings.Contains(cmd, "deploy") && (strings.Contains(cmd, "gcloud") ||
+		strings.Contains(cmd, "aws")) {
+		return true
+	}
+	return false
 }
 
 func matchesDangerous(cmd string) bool {

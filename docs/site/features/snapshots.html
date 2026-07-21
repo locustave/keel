@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snapshots and Rollback — Keel Documentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<button class="sidebar-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')" aria-label="Toggle navigation">&#9776;</button>
+<div class="docs-layout">
+<nav class="sidebar">
+<div class="sidebar-logo">
+<a href="../index.html">
+<svg width="27" height="27" viewBox="0 0 32 32" fill="none" aria-hidden="true" style="display:block; flex-shrink:0;">
+  <circle cx="16" cy="16" r="13.4" stroke="#e9eef7" stroke-width="1.9"/>
+  <path d="M16 6.2 L21 17 L16 14.4 L11 17 Z" fill="#2f6dff"/>
+  <path d="M11.2 19 L16 25.8 L20.8 19 L16 21.4 Z" fill="#9fb2d6"/>
+</svg>
+<span class="logo-text"><span style="color:#2f6dff;">k</span>eel</span>
+<span class="logo-tag">docs</span>
+</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Getting Started</div>
+<a class="sidebar-link" href="../index.html">Overview</a>
+<a class="sidebar-link" href="../getting-started.html">Getting Started</a>
+<a class="sidebar-link" href="../how-keel-works.html">How Keel Works</a>
+<a class="sidebar-link" href="../configuration.html">Configuration</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">CLI Reference</div>
+<a class="sidebar-link" href="../cli/init.html">keel init</a>
+<a class="sidebar-link" href="../cli/phase.html">keel phase</a>
+<a class="sidebar-link" href="../cli/plan-phases.html">keel plan-phases</a>
+<a class="sidebar-link" href="../cli/current-phase.html">keel current-phase</a>
+<a class="sidebar-link" href="../cli/verify.html">keel verify</a>
+<a class="sidebar-link" href="../cli/rollback.html">keel rollback</a>
+<a class="sidebar-link" href="../cli/session.html">keel session</a>
+<a class="sidebar-link" href="../cli/report.html">keel report</a>
+<a class="sidebar-link" href="../cli/policy.html">keel policy</a>
+<a class="sidebar-link" href="../cli/merge-feature.html">keel merge-feature</a>
+<a class="sidebar-link" href="../cli/event.html">keel event</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Agent Commands</div>
+<a class="sidebar-link" href="../agent-commands/keel-run.html">/keel-run</a>
+<a class="sidebar-link" href="../agent-commands/new-feature.html">/new-feature</a>
+<a class="sidebar-link" href="../agent-commands/approve-feature.html">/approve-feature</a>
+<a class="sidebar-link" href="../agent-commands/rollback-phase.html">/rollback-phase</a>
+<a class="sidebar-link" href="../agent-commands/keel-create.html">/keel-create</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Features</div>
+<a class="sidebar-link" href="../features/phases.html">Phase System</a>
+<a class="sidebar-link" href="../features/policy.html">Policy Enforcement</a>
+<a class="sidebar-link" href="../features/sessions.html">Session Tracking</a>
+<a class="sidebar-link active" href="../features/snapshots.html">Snapshots & Rollback</a>
+<a class="sidebar-link" href="../features/feature-workflow.html">Feature Workflow</a>
+<a class="sidebar-link" href="../features/rules.html">Harness Rules</a>
+<a class="sidebar-link" href="../features/audit.html">Audit Trail</a>
+<a class="sidebar-link" href="../features/tech-stack.html">Tech Stack Detection</a>
+<a class="sidebar-link" href="../features/verification.html">Verification</a>
+</div>
+
+</nav>
+<main class="content">
+<div class="content-inner">
+<div class="breadcrumb"><a href="../index.html">Docs</a><span class="sep">/</span><a href="../features/phases.html">Features</a><span class="sep">/</span>Snapshots & Rollback</div>
+<h1 id="snapshots-and-rollback">Snapshots and Rollback</h1>
+<p>Keel captures file snapshots at phase boundaries and builds rollback DAGs so you can undo any phase and everything downstream.</p>
+<hr>
+<h2 id="how-snapshots-work">How Snapshots Work</h2>
+<h3 id="at-phase-start">At Phase Start</h3>
+<p>When <code>keel phase start N</code> runs:</p>
+<ol>
+<li><strong>Pre-phase manifest</strong> — A JSON file listing every file in the repo and its SHA-256 checksum is written to <code>.agent/snapshots/phase_N.pre.manifest.json</code></li>
+<li><strong>Pre-phase git SHA</strong> — The current git HEAD SHA is saved to <code>.agent/snapshots/phase_N.pre.sha</code></li>
+</ol>
+<p>This captures the state of the repo before any changes are made.</p>
+<h3 id="at-phase-close">At Phase Close</h3>
+<p>When <code>keel phase close N</code> runs:</p>
+<ol>
+<li><strong>Post-phase manifest</strong> — A new manifest is captured with the current file state</li>
+<li><strong>Diff</strong> — The pre and post manifests are compared to find:</li>
+</ol>
+<ul>
+<li><strong>Created files</strong> — in post but not in pre</li>
+<li><strong>Modified files</strong> — in both but with different checksums</li>
+<li><strong>Deleted files</strong> — in pre but not in post</li>
+</ul>
+<ol>
+<li><strong>Selective stash</strong> — Only modified files are stashed by extracting their pre-phase versions from git history using <code>git show &lt;pre-sha&gt;:&lt;file&gt;</code>. Created files don't need stashing (rollback simply deletes them).</li>
+<li><strong>Rollback DAG</strong> — A JSON file describing how to undo the phase is written to <code>.agent/snapshots/phase_N.rollback.json</code></li>
+</ol>
+<h3 id="why-selective-stash">Why Selective Stash?</h3>
+<p>Previous versions of Keel copied the entire repository at phase start. The selective approach reduces stash size by ~95% because:</p>
+<ul>
+<li>It only stashes files that were <strong>modified</strong> (not created)</li>
+<li>It extracts them from git history instead of copying at start time</li>
+<li>Created files are handled by deletion during rollback</li>
+</ul>
+<hr>
+<h2 id="rollback-dags">Rollback DAGs</h2>
+<p>A rollback DAG contains everything needed to undo a phase:</p>
+<pre><code class="language-json">{
+  &quot;phase&quot;: 2,
+  &quot;created_files&quot;: [
+    &quot;internal/api/handler.go&quot;,
+    &quot;internal/api/handler_test.go&quot;
+  ],
+  &quot;modified_files&quot;: [
+    &quot;go.mod&quot;,
+    &quot;go.sum&quot;
+  ],
+  &quot;git_sha_before&quot;: &quot;abc1234&quot;,
+  &quot;git_sha_after&quot;: &quot;def5678&quot;
+}</code></pre>
+<h3 id="generating-a-rollback-dag">Generating a Rollback DAG</h3>
+<p>Rollback DAGs are automatically generated by <code>keel phase close</code>. You can also generate one manually from a gate file:</p>
+<pre><code class="language-bash">keel rollback write-dag --phase 2</code></pre>
+<hr>
+<h2 id="rolling-back">Rolling Back</h2>
+<h3 id="dry-run">Dry Run</h3>
+<p>Always dry-run first to see what would happen:</p>
+<pre><code class="language-bash">keel rollback 3</code></pre>
+<p>Output:</p>
+<pre><code>Rollback plan — 2 phase(s) will be unwound:
+
+  Phase 4: Dashboard and Delete
+    Created files (4): internal/dashboard/handler.go, ...
+    Modified files (2): go.mod, go.sum
+    Gate → phase_4.rolled_back.json
+
+  Phase 3: Click Tracking
+    Created files (3): internal/api/click.go, ...
+    Modified files (1): internal/api/handler.go
+    Gate → phase_3.rolled_back.json
+
+Dry run. Run with --confirm to execute.</code></pre>
+<h3 id="execute-rollback">Execute Rollback</h3>
+<pre><code class="language-bash">keel rollback 3 --confirm</code></pre>
+<p>What happens:</p>
+<ol>
+<li><strong>Downstream phases first</strong> — phases after N are rolled back in reverse order</li>
+<li><strong>Created files deleted</strong> — files that were created by the phase are removed</li>
+<li><strong>Modified files restored</strong> — files are restored from the stash (<code>.agent/snapshots/stash_N/</code>)</li>
+<li><strong>Gate invalidated</strong> — gate file is renamed to <code>phase_N.rolled_back.json</code> (preserved for audit)</li>
+<li><strong>Rollback event</strong> — appended to <code>.agent/audit.jsonl</code></li>
+</ol>
+<h3 id="what-is-preserved">What Is Preserved</h3>
+<p>Rollback never deletes:</p>
+<ul>
+<li>Audit logs (<code>docs/audit/</code>)</li>
+<li>Build ledgers (<code>docs/build-ledger/</code>)</li>
+<li>Architecture Decision Records (<code>docs/decisions/</code>)</li>
+<li>Failed gate files</li>
+<li>The audit event log (<code>.agent/audit.jsonl</code>)</li>
+</ul>
+<h3 id="using-the-agent-command">Using the Agent Command</h3>
+<pre><code>/rollback-phase 3</code></pre>
+<p>The agent:</p>
+<ol>
+<li>Runs <code>keel rollback 3</code> (dry-run) and shows you the output</li>
+<li>Waits for your explicit confirmation</li>
+<li>Runs <code>keel rollback 3 --confirm</code></li>
+<li>Prints git reset commands for you to run manually (never auto-executes git reset)</li>
+</ol>
+<hr>
+<h2 id="orphaned-phase-detection">Orphaned Phase Detection</h2>
+<p>If <code>keel phase start N</code> was run but <code>keel phase close N</code> was never called, Keel detects this:</p>
+<pre><code class="language-bash">keel verify
+# Output includes:
+# - phase 3 was started (has pre-manifest) but never closed — run: keel phase close 3
+
+keel current-phase
+# Output includes:
+# WARNING: Phase 3 was started but never closed.</code></pre>
+<p>This happens when the agent crashes or the user stops the session before the phase is properly closed.</p>
+<hr>
+<h2 id="snapshot-files-reference">Snapshot Files Reference</h2>
+<table>
+<thead><tr>
+<th>File</th>
+<th>Created By</th>
+<th>Purpose</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>.agent/snapshots/phase_N.pre.manifest.json</code></td>
+<td><code>keel phase start</code></td>
+<td>File checksums before phase</td>
+</tr>
+<tr>
+<td><code>.agent/snapshots/phase_N.pre.sha</code></td>
+<td><code>keel phase start</code></td>
+<td>Git SHA before phase</td>
+</tr>
+<tr>
+<td><code>.agent/snapshots/phase_N.post.manifest.json</code></td>
+<td><code>keel phase close</code></td>
+<td>File checksums after phase</td>
+</tr>
+<tr>
+<td><code>.agent/snapshots/phase_N.rollback.json</code></td>
+<td><code>keel phase close</code></td>
+<td>Rollback DAG</td>
+</tr>
+<tr>
+<td><code>.agent/snapshots/stash_N/</code></td>
+<td><code>keel phase close</code></td>
+<td>Pre-phase versions of modified files</td>
+</tr>
+</tbody></table>
+
+</div>
+</main>
+</div>
+</body>
+</html>

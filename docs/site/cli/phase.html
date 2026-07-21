@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>keel phase — Keel Documentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<button class="sidebar-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')" aria-label="Toggle navigation">&#9776;</button>
+<div class="docs-layout">
+<nav class="sidebar">
+<div class="sidebar-logo">
+<a href="../index.html">
+<svg width="27" height="27" viewBox="0 0 32 32" fill="none" aria-hidden="true" style="display:block; flex-shrink:0;">
+  <circle cx="16" cy="16" r="13.4" stroke="#e9eef7" stroke-width="1.9"/>
+  <path d="M16 6.2 L21 17 L16 14.4 L11 17 Z" fill="#2f6dff"/>
+  <path d="M11.2 19 L16 25.8 L20.8 19 L16 21.4 Z" fill="#9fb2d6"/>
+</svg>
+<span class="logo-text"><span style="color:#2f6dff;">k</span>eel</span>
+<span class="logo-tag">docs</span>
+</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Getting Started</div>
+<a class="sidebar-link" href="../index.html">Overview</a>
+<a class="sidebar-link" href="../getting-started.html">Getting Started</a>
+<a class="sidebar-link" href="../how-keel-works.html">How Keel Works</a>
+<a class="sidebar-link" href="../configuration.html">Configuration</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">CLI Reference</div>
+<a class="sidebar-link" href="../cli/init.html">keel init</a>
+<a class="sidebar-link active" href="../cli/phase.html">keel phase</a>
+<a class="sidebar-link" href="../cli/plan-phases.html">keel plan-phases</a>
+<a class="sidebar-link" href="../cli/current-phase.html">keel current-phase</a>
+<a class="sidebar-link" href="../cli/verify.html">keel verify</a>
+<a class="sidebar-link" href="../cli/rollback.html">keel rollback</a>
+<a class="sidebar-link" href="../cli/session.html">keel session</a>
+<a class="sidebar-link" href="../cli/report.html">keel report</a>
+<a class="sidebar-link" href="../cli/policy.html">keel policy</a>
+<a class="sidebar-link" href="../cli/merge-feature.html">keel merge-feature</a>
+<a class="sidebar-link" href="../cli/event.html">keel event</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Agent Commands</div>
+<a class="sidebar-link" href="../agent-commands/keel-run.html">/keel-run</a>
+<a class="sidebar-link" href="../agent-commands/new-feature.html">/new-feature</a>
+<a class="sidebar-link" href="../agent-commands/approve-feature.html">/approve-feature</a>
+<a class="sidebar-link" href="../agent-commands/rollback-phase.html">/rollback-phase</a>
+<a class="sidebar-link" href="../agent-commands/keel-create.html">/keel-create</a>
+</div>
+<div class="sidebar-section">
+<div class="sidebar-section-title">Features</div>
+<a class="sidebar-link" href="../features/phases.html">Phase System</a>
+<a class="sidebar-link" href="../features/policy.html">Policy Enforcement</a>
+<a class="sidebar-link" href="../features/sessions.html">Session Tracking</a>
+<a class="sidebar-link" href="../features/snapshots.html">Snapshots & Rollback</a>
+<a class="sidebar-link" href="../features/feature-workflow.html">Feature Workflow</a>
+<a class="sidebar-link" href="../features/rules.html">Harness Rules</a>
+<a class="sidebar-link" href="../features/audit.html">Audit Trail</a>
+<a class="sidebar-link" href="../features/tech-stack.html">Tech Stack Detection</a>
+<a class="sidebar-link" href="../features/verification.html">Verification</a>
+</div>
+
+</nav>
+<main class="content">
+<div class="content-inner">
+<div class="breadcrumb"><a href="../index.html">Docs</a><span class="sep">/</span><a href="../cli/init.html">CLI Reference</a><span class="sep">/</span>keel phase</div>
+<h1 id="keel-phase">keel phase</h1>
+<p>Emit phase lifecycle events to the active session ledger.</p>
+<hr>
+<h2 id="subcommands">Subcommands</h2>
+<h3 id="keel-phase-start">keel phase start</h3>
+<pre><code class="language-bash">keel phase start &lt;N&gt; [--repo .]</code></pre>
+<p>Start phase N. Creates pre-phase snapshot and runbook.</p>
+<p><strong>What it does:</strong></p>
+<ul>
+<li>Captures pre-phase file manifest (<code>.agent/snapshots/phase_N.pre.manifest.json</code>)</li>
+<li>Saves current git SHA (<code>.agent/snapshots/phase_N.pre.sha</code>)</li>
+<li>Generates operational runbook (<code>.agent/runbooks/phase_N_runbook.md</code>)</li>
+<li>Emits <code>phase_started</code> session event</li>
+<li>Starts a session automatically if none is active</li>
+</ul>
+<p><strong>Arguments:</strong> Phase number (required, non-negative integer)</p>
+<hr>
+<h3 id="keel-phase-complete">keel phase complete</h3>
+<pre><code class="language-bash">keel phase complete &lt;N&gt; [--repo .]</code></pre>
+<p>Emit a <code>phase_completed</code> event. This is a lightweight marker. For the full artifact write, use <code>keel phase close</code>.</p>
+<p><strong>Arguments:</strong> Phase number (required)</p>
+<hr>
+<h3 id="keel-phase-failed">keel phase failed</h3>
+<pre><code class="language-bash">keel phase failed &lt;N&gt; [--repo .] [--reason &quot;explanation&quot;]</code></pre>
+<p>Emit a <code>phase_failed</code> event with an optional reason. The phase can be retried after fixing the issue.</p>
+<p><strong>Arguments:</strong> Phase number (required)</p>
+<p><strong>Flags:</strong></p>
+<table>
+<thead><tr>
+<th>Flag</th>
+<th>Type</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>--reason</code></td>
+<td>string</td>
+<td>Reason for failure (optional)</td>
+</tr>
+</tbody></table>
+<hr>
+<h3 id="keel-phase-close">keel phase close</h3>
+<pre><code class="language-bash">keel phase close &lt;N&gt; \
+  --agent &lt;agent-name&gt; \
+  --model &lt;model-name&gt; \
+  --summary &quot;&lt;what was built&gt;&quot; \
+  --criteria-json &#x27;[{&quot;criterion&quot;:&quot;...&quot;,&quot;passed&quot;:true}]&#x27; \
+  [--repo .] \
+  [--git-sha-before &lt;sha&gt;] \
+  [--git-sha-after &lt;sha&gt;]</code></pre>
+<p>Close a phase and write all required artifacts. <strong>This is the most important command in Keel.</strong> A phase is not complete until this runs.</p>
+<p><strong>Arguments:</strong> Phase number (required)</p>
+<p><strong>Flags:</strong></p>
+<table>
+<thead><tr>
+<th>Flag</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code>--agent</code></td>
+<td>string</td>
+<td></td>
+<td>Agent identifier (e.g., <code>claude</code>)</td>
+</tr>
+<tr>
+<td><code>--model</code></td>
+<td>string</td>
+<td></td>
+<td>Model used (e.g., <code>opus</code>)</td>
+</tr>
+<tr>
+<td><code>--summary</code></td>
+<td>string</td>
+<td></td>
+<td>Brief summary of what was built</td>
+</tr>
+<tr>
+<td><code>--criteria-json</code></td>
+<td>string</td>
+<td></td>
+<td>Exit criteria as JSON array</td>
+</tr>
+<tr>
+<td><code>--git-sha-before</code></td>
+<td>string</td>
+<td>auto-detected</td>
+<td>Git SHA before phase started</td>
+</tr>
+<tr>
+<td><code>--git-sha-after</code></td>
+<td>string</td>
+<td>auto-detected</td>
+<td>Git SHA after phase completed</td>
+</tr>
+</tbody></table>
+<p><strong>What it writes:</strong></p>
+<table>
+<thead><tr>
+<th>Artifact</th>
+<th>Location</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Gate record</td>
+<td><code>.agent/phase_gates/phase_N.gate.json</code></td>
+</tr>
+<tr>
+<td>Rollback DAG</td>
+<td><code>.agent/snapshots/phase_N.rollback.json</code></td>
+</tr>
+<tr>
+<td>Build ledger</td>
+<td><code>docs/build-ledger/phase_N_build.md</code></td>
+</tr>
+<tr>
+<td>Audit log</td>
+<td><code>docs/audit/phase_N.log</code></td>
+</tr>
+<tr>
+<td>Audit event</td>
+<td><code>.agent/audit.jsonl</code> (appended)</td>
+</tr>
+<tr>
+<td>Run log event</td>
+<td><code>.agent/run_log.jsonl</code> (appended)</td>
+</tr>
+<tr>
+<td>Session event</td>
+<td><code>.agent/sessions/&lt;id&gt;/events.jsonl</code> (appended)</td>
+</tr>
+<tr>
+<td>File stash</td>
+<td><code>.agent/snapshots/stash_N/</code> (modified files only)</td>
+</tr>
+</tbody></table>
+<p>If all manifest phases have passed gates after closing, the session auto-closes.</p>
+<p><strong>Example:</strong></p>
+<pre><code class="language-bash">keel phase close 2 \
+  --agent claude \
+  --model opus \
+  --summary &quot;Implemented POST /api/v1/shorten and GET /:code redirect&quot; \
+  --criteria-json &#x27;[
+    {&quot;criterion&quot;:&quot;go test ./internal/api/... exits 0&quot;,&quot;passed&quot;:true},
+    {&quot;criterion&quot;:&quot;curl POST returns 201&quot;,&quot;passed&quot;:true},
+    {&quot;criterion&quot;:&quot;curl GET /:code returns 302&quot;,&quot;passed&quot;:true}
+  ]&#x27;</code></pre>
+
+</div>
+</main>
+</div>
+</body>
+</html>
